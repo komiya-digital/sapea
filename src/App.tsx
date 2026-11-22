@@ -12,10 +12,14 @@ import { CartPage } from '@/pages/public/CartPage';
 import { StylistPage } from '@/pages/public/StylistPage';
 import { BoutiquesPage } from '@/pages/public/BoutiquesPage';
 import { ShopDetailPage } from '@/pages/public/ShopDetailPage';
+import { CheckoutPage } from '@/pages/public/CheckoutPage';
+import { OrderConfirmationPage } from '@/pages/public/OrderConfirmationPage';
+import { OrderTrackingPage } from '@/pages/public/OrderTrackingPage';
 
 import { SellerDashboardPage } from '@/pages/seller/SellerDashboardPage';
 import { SellerProductsPage } from '@/pages/seller/SellerProductsPage';
 import { SellerNewProductPage } from '@/pages/seller/SellerNewProductPage';
+import { SellerOrdersPage } from '@/pages/seller/SellerOrdersPage';
 
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminSellersPage } from '@/pages/admin/AdminSellersPage';
@@ -37,6 +41,9 @@ export const App: React.FC = () => {
         <Route path="styliste-ia" element={<StylistPage />} />
         <Route path="boutiques" element={<BoutiquesPage />} />
         <Route path="boutique/:slug" element={<ShopDetailPage />} />
+        <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="commande/:id/confirmation" element={<OrderConfirmationPage />} />
+        <Route path="mes-commandes" element={<OrderTrackingPage />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="inscription" element={<RegisterPage />} />
         <Route path="vendeur/inscription" element={<SellerRegisterPage />} />
@@ -55,7 +62,7 @@ export const App: React.FC = () => {
         <Route path="dashboard" element={<SellerDashboardPage />} />
         <Route path="produits" element={<SellerProductsPage />} />
         <Route path="produits/nouveau" element={<SellerNewProductPage />} />
-        <Route path="commandes" element={<SellerDashboardPage />} />
+        <Route path="commandes" element={<SellerOrdersPage />} />
         <Route path="portefeuille" element={<SellerDashboardPage />} />
         <Route path="parametres" element={<SellerDashboardPage />} />
       </Route>
