@@ -10,6 +10,8 @@ import { CatalogPage } from '@/pages/public/CatalogPage';
 import { ProductDetailPage } from '@/pages/public/ProductDetailPage';
 import { CartPage } from '@/pages/public/CartPage';
 import { StylistPage } from '@/pages/public/StylistPage';
+import { BoutiquesPage } from '@/pages/public/BoutiquesPage';
+import { ShopDetailPage } from '@/pages/public/ShopDetailPage';
 
 import { SellerDashboardPage } from '@/pages/seller/SellerDashboardPage';
 import { SellerProductsPage } from '@/pages/seller/SellerProductsPage';
@@ -33,7 +35,8 @@ export const App: React.FC = () => {
         <Route path="produit/:id" element={<ProductDetailPage />} />
         <Route path="panier" element={<CartPage />} />
         <Route path="styliste-ia" element={<StylistPage />} />
-        <Route path="boutiques" element={<CatalogPage />} />
+        <Route path="boutiques" element={<BoutiquesPage />} />
+        <Route path="boutique/:slug" element={<ShopDetailPage />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="inscription" element={<RegisterPage />} />
         <Route path="vendeur/inscription" element={<SellerRegisterPage />} />
