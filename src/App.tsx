@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { SellerLayout } from '@/layouts/SellerLayout';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 
 import { HomePage } from '@/pages/public/HomePage';
 import { CatalogPage } from '@/pages/public/CatalogPage';
@@ -33,8 +34,15 @@ export const App: React.FC = () => {
         <Route path="vendeur/inscription" element={<SellerRegisterPage />} />
       </Route>
 
-      {/* Routes Espace Vendeur */}
-      <Route path="/vendeur" element={<SellerLayout />}>
+      {/* Routes Espace Vendeur Protégées (Rôle 'seller' ou 'admin') */}
+      <Route
+        path="/vendeur"
+        element={
+          <ProtectedRoute allowedRoles={['seller', 'admin']}>
+            <SellerLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route index element={<Navigate to="/vendeur/dashboard" replace />} />
         <Route path="dashboard" element={<SellerDashboardPage />} />
         <Route path="produits" element={<SellerDashboardPage />} />
@@ -43,8 +51,15 @@ export const App: React.FC = () => {
         <Route path="parametres" element={<SellerDashboardPage />} />
       </Route>
 
-      {/* Routes Espace Administrateur */}
-      <Route path="/admin" element={<AdminLayout />}>
+      {/* Routes Espace Administrateur Protégées (Rôle 'admin' uniquement) */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="vendeurs" element={<AdminDashboardPage />} />
