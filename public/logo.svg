@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100" width="420" height="100" fill="none">
+  <!-- SAPÉA Main Horizontal Logo -->
+  <defs>
+    <linearGradient id="sapeaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B5D3B" />
+      <stop offset="100%" stop-color="#16A085" />
+    </linearGradient>
+    <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7931E" />
+      <stop offset="100%" stop-color="#FFAA47" />
+    </linearGradient>
+  </defs>
+
+  <!-- Stylized Hanger Icon -->
+  <g transform="translate(15, 10)">
+    <!-- Hanger Hook -->
+    <path d="M40 28 C40 18, 52 14, 52 24 C52 30, 42 34, 42 42" stroke="#F7931E" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <!-- Hanger Body with dynamic modern curves -->
+    <path d="M12 66 L42 45 L72 66 C75 68, 72 74, 66 74 L18 74 C12 74, 9 68, 12 66 Z" fill="url(#sapeaGrad)"/>
+    <!-- Spark / AI Star Accent on top of hanger -->
+    <path d="M68 20 Q74 20 74 14 Q74 20 80 20 Q74 20 74 26 Q74 20 68 20 Z" fill="#F7931E"/>
+    <!-- Fashion Loop Accent -->
+    <circle cx="42" cy="58" r="4.5" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Typography: SAPÉA -->
+  <text x="110" y="65" font-family="'Montserrat', sans-serif" font-weight="800" font-size="44" fill="#0B5D3B" letter-spacing="2">SAP<tspan fill="#F7931E">É</tspan>A</text>
+
+  <!-- Tagline / Descriptor -->
+  <text x="112" y="84" font-family="'Open Sans', sans-serif" font-weight="600" font-size="12" fill="#555555" letter-spacing="1.5">MARKETPLACE &amp; STYLISTE IA</text>
+</svg>

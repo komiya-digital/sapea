@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&amp;family=Open+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-tint": "#206b48", "surface-container-low": "#f6f3f2", "outline-variant": "#bfc9c0", "background": "#fcf9f8", "on-secondary-container": "#663800", "on-error": "#ffffff", "tertiary-fixed-dim": "#65dabc", "secondary": "#8d4f00", "primary-fixed": "#a8f3c6", "on-tertiary": "#ffffff", "on-primary": "#ffffff", "secondary-fixed-dim": "#ffb875", "surface": "#fcf9f8", "secondary-container": "#fe9824", "on-background": "#1b1b1c", "on-surface-variant": "#404942", "inverse-primary": "#8dd6ab", "on-primary-container": "#8ad4a8", "surface-variant": "#e5e2e1", "secondary-fixed": "#ffdcc0", "on-primary-fixed-variant": "#005232", "on-primary-fixed": "#002111", "surface-container-lowest": "#ffffff", "error-container": "#ffdad6", "primary": "#004429", "on-error-container": "#93000a", "on-secondary-fixed-variant": "#6b3b00", "surface-dim": "#dcd9d9", "on-tertiary-fixed": "#002019", "tertiary-container": "#005c4b", "primary-fixed-dim": "#8dd6ab", "inverse-surface": "#303030", "primary-container": "#0b5d3b", "surface-bright": "#fcf9f8", "on-surface": "#1b1b1c", "surface-container-high": "#eae7e7", "tertiary-fixed": "#82f7d8", "on-tertiary-fixed-variant": "#005142", "on-secondary-fixed": "#2d1600", "on-tertiary-container": "#62d7ba", "inverse-on-surface": "#f3f0ef", "on-secondary": "#ffffff", "error": "#ba1a1a", "surface-container-highest": "#e5e2e1", "outline": "#707a72", "tertiary": "#004236", "surface-container": "#f0eded" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-md": "1rem", "space-xs": "0.25rem", "gutter-mobile": "0.75rem", "space-sm": "0.5rem", "space-xl": "2.5rem", "margin": "2rem", "space-lg": "1.5rem", "gutter": "1rem", "margin-mobile": "1rem" }, "fontFamily": { "display-lg": ["Montserrat"], "headline-sm": ["Montserrat"], "body-lg": ["Open Sans"], "label-sm": ["Montserrat"], "body-md": ["Open Sans"], "display-lg-mobile": ["Montserrat"], "headline-lg": ["Montserrat"], "label-md": ["Montserrat"], "label-lg": ["Montserrat"], "headline-md": ["Montserrat"], "headline-lg-mobile": ["Montserrat"], "body-sm": ["Open Sans"] }, "fontSize": { "display-lg": ["40px", {"lineHeight": "48px", "fontWeight": "700"}], "headline-sm": ["16px", {"lineHeight": "24px", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}], "label-sm": ["10px", {"lineHeight": "14px", "fontWeight": "700"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "display-lg-mobile": ["30px", {"lineHeight": "38px", "fontWeight": "700"}], "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}], "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "20px", "fontWeight": "600"}], "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}], "headline-lg-mobile": ["22px", {"lineHeight": "30px", "fontWeight": "700"}], "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-gutter-mobile flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><button aria-label="Retour" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:text-primary transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Logo officiel horizontal de la marque SAPÉA avec cintre stylisé moderne aux couleurs vert sapin (#0B5D3B) et orange énergie (#F7931E), typographie Montserrat avec accent aigu doré/orange sur le É et mention MARKETPLACE &amp; STYLISTE IA." class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCxGryYQ39ZSeZaVtq_trZO1zt0rhiHO3WeFnd7lFJtaQjkgi-kFcws_p3KlC5qQlnCJd7qKmOb5falP-2QH8Zqsj6-IDNkjEeRVmWC2fwDXfIfL36IqU9YnqUKRiQ2Rc2oBsGWVHm3yv4CT7jcz1k8bvUWYpbFDBGd34b69OEPp2YlUEUEr26n76FFkRFaDtT9x5YMLJFNIGM56iEczfxToNC1z2h5jVSMEB_b0wVx"/><h1 class="font-headline-sm text-headline-sm text-on-surface truncate ml-1">Détail Produit</h1></div><div class="flex items-center gap-1"><a class="relative w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary transition-colors" data-path="panier" href="#"><span class="material-symbols-outlined text-[22px]">shopping_bag</span><span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 bg-secondary-container text-on-secondary font-label-sm text-label-sm rounded-full flex items-center justify-center">2</span></a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-1"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface flex-1"><div class="flex flex-col w-full pb-28">
+<!-- 1. En-tête / Galerie Photo Produit Carousel -->
+<section class="relative w-full overflow-hidden bg-surface-container-low">
+<div class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar" id="product-carousel">
+<!-- Slide 1 : Porté par un homme ivoirien souriant -->
+<div class="min-w-full snap-start relative aspect-[4/5] bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Handsome Ivorian man in his early thirties with a warm confident smile wearing a bespoke ivory linen mandarin collar shirt with refined golden geometric embroidery along the placket. Natural warm sunlight in an elegant Abidjan Cocody garden courtyard, soft palm shadows, photorealistic editorial fashion portrait, cinematic warm tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdeFdG5pu0Np4IBq2qatAn-MYUaq9qtGmYGWbWCDINEGTJ7uOpEDmM-dC6sAhl4MnaGJdiZIo3FSctrQphnt8h3Il5rYOwGcyj7-nOH6BbzpFutlhykVg4tFBcrqpouaUtkZTufJvNYVCGHQ7iC8dSXrzR7D1xqtu8IXhzEQrQ8SHHUArLfW-zZZHhiGT8sQi-rlhZMnAf9hzGkqXI2mXhnblODdYPRYnRqb5zrY8"/>
+</div>
+<!-- Slide 2 : Zoom broderie col officier -->
+<div class="min-w-full snap-start relative aspect-[4/5] bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Macro close-up shot of hand-stitched golden metallic thread embroidery on rich textured ivory West African combed linen fabric. Clean craftsmanship, crisp mandarin collar, artisanal tailor detail with warm morning light highlighting fiber depth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPs37uTBeA36udXFx4G0IAREzVvb38ktxfXLj7nFVS4I2DkfKeKsaMXwzTgkO8ja9e6Fai1l_uIabTVZR10Krdk-QIVb9ULDMZUWliX7qiZ62bCajhtUS-4yjufekmt-4GfLqugmmxkCfAqgN5SiImDDPeZI-cHgwRCEKsWvd8u9kEzwidkpFhj7QAny4VdrgFQpZm3HrHdLsxH8ijBXu_hoOTKyKTpQZplBXi_OA"/>
+</div>
+<!-- Slide 3 : Vue d'ensemble dos et coupe -->
+<div class="min-w-full snap-start relative aspect-[4/5] bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Medium full shot of African model walking casually in tailored ivory linen shirt paired with sand trousers, architectural Abidjan villa setting with warm terracotta and lush tropical plant accents, sophisticated casual elegance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMFbwQHTfeyRpFP8pDvQrTJJoxgeB1_dEop7XvehsaPfb7T4SyNcXZIEKHWYvXYH7XyoG6R6ZJRsYKOohxJY0QcjYJYLf5FBmc7MWBpn-zYmYjPve2QmvQXp1XMaEMGJeXrEwsMG7QJYknl8DxSoIfQnIrsC3jQPVR_mqsZ-aRiP4FfSsnXXm5qh8atcimSFjqwaTR34GLqwNq9OdauJcRNyFdSpu5A7O1vedDZCc"/>
+</div>
+<!-- Slide 4 : Gros plan matière lin peigné -->
+<div class="min-w-full snap-start relative aspect-[4/5] bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Tactile macro shot of pure ecru organic linen cloth woven by master weavers in Treichville Abidjan, natural slub texture, fine mother-of-pearl buttons, gentle soft studio lighting with warm organic tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB73nnU1NTbV9KKYSR6Zfz9f_wg1f_taph5CSqltSrwwSRVXyjoodgd8cruI0AqhMXub0FD6EMw9PcnAcloyodJp74-jCAPYLtGwbmvYVWZJTUqbKurUOKjMeF40mITp9h7fPaX6ExHfMcPOUsjqIpBGCWmfKkcSltDq68ZR_O6CsaG5YDood6vMhqFtAEWdcUmkEvbT6dr4Qw6vDzTdkuxJuiuDVmVRFlRXRN-UqI"/>
+</div>
+</div>
+<!-- Badges flottants en coin supérieur gauche -->
+<div class="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm shadow-sm backdrop-blur-md">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+        Créateur local • Treichville
+      </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 text-on-surface-variant font-label-sm text-label-sm shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-primary">eco</span>
+        Lin peigné Afrique de l'Ouest
+      </span>
+</div>
+<!-- Actions flottantes à droite (Favori & Partage) -->
+<div class="absolute top-3 right-3 flex flex-col gap-2 z-10">
+<button aria-label="Ajouter aux favoris" class="w-10 h-10 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-md flex items-center justify-center text-on-surface transition-transform active:scale-90" id="like-btn" onclick="toggleFavorite(this)">
+<span class="material-symbols-outlined text-[20px] transition-colors">favorite_border</span>
+</button>
+<button aria-label="Partager" class="w-10 h-10 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-md flex items-center justify-center text-on-surface transition-transform active:scale-90">
+<span class="material-symbols-outlined text-[19px]">share</span>
+</button>
+</div>
+<!-- Indicateur de pagination flottant -->
+<div class="absolute bottom-3 right-3 z-10">
+<span class="px-2.5 py-1 rounded-full bg-inverse-surface/75 text-inverse-on-surface font-label-sm text-label-sm backdrop-blur-sm" id="slide-indicator">
+        1 / 4
+      </span>
+</div>
+<!-- Pastille Styliste IA présente -->
+<div class="absolute bottom-3 left-3 z-10">
+<a class="flex items-center gap-1 px-3 py-1 rounded-full bg-tertiary-container/90 text-on-tertiary font-label-sm text-label-sm shadow-sm backdrop-blur-md animate-pulse" href="#styliste-ia">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+        Compatible Look IA
+      </a>
+</div>
+</section>
+<!-- 2. Informations Produit, Vendeur & Tarifs -->
+<section class="px-margin-mobile pt-space-md flex flex-col gap-space-sm bg-surface">
+<!-- Ligne atelier & note -->
+<div class="flex items-center justify-between">
+<a class="flex items-center gap-1.5 group" href="#">
+<span class="material-symbols-outlined text-[18px] text-primary">storefront</span>
+<span class="font-label-md text-label-md text-primary group-hover:underline">Maison Wax &amp; Traditions</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(Rue 12 Treichville)</span>
+</a>
+<div class="flex items-center gap-1 bg-surface-container-high px-2 py-0.5 rounded-full">
+<span class="material-symbols-outlined text-[15px] text-secondary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.9</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(142)</span>
+</div>
+</div>
+<!-- Titre produit -->
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight">
+      Chemise Lin Ivoire &amp; Broderie Dorée
+    </h1>
+<!-- Prix et Réduction -->
+<div class="flex items-baseline gap-space-sm">
+<span class="font-display-lg-mobile text-display-lg-mobile text-primary tracking-tight">
+        15 000 <span class="font-headline-sm text-headline-sm text-primary">FCFA</span>
+</span>
+<span class="font-body-md text-body-md line-through text-outline">
+        18 500 FCFA
+      </span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary font-label-sm text-label-sm font-bold">
+        -19% Lancement
+      </span>
+</div>
+<!-- Description concise -->
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+      Coupe contemporaine taillée dans les règles de l'art à Abidjan. Manches retroussables avec patte boutonnée, col officier rehaussé de fil d'or mat et tombé impeccable adapté à la chaleur lagunaire.
+    </p>
+<!-- Raccourci discussion atelier -->
+<a class="inline-flex items-center gap-1.5 text-primary-container font-label-md text-label-md w-fit hover:opacity-80" href="https://wa.me/22507000000" rel="noopener" target="_blank">
+<span class="material-symbols-outlined text-[18px] text-[#25D366]">chat</span>
+      Poser une question à l'artisan sur WhatsApp
+    </a>
+</section>
+<!-- 3. Sélecteurs Rapides : Tailles, Guide Morpho & Quantité -->
+<section class="px-margin-mobile pt-space-lg flex flex-col gap-space-md">
+<!-- Choix de taille -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Taille disponible</span>
+<button class="flex items-center gap-1 text-primary font-label-md text-label-md hover:underline" onclick="document.getElementById('guide-modal').classList.remove('hidden')">
+<span class="material-symbols-outlined text-[16px]">straighten</span>
+          Guide Abidjan
+        </button>
+</div>
+<div class="grid grid-cols-5 gap-2 pt-1" id="size-selector">
+<button class="size-btn flex flex-col items-center justify-center py-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md transition-all active:scale-95" onclick="selectSize(this, 'S')">
+<span>S</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant">38-40</span>
+</button>
+<button class="size-btn flex flex-col items-center justify-center py-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md transition-all active:scale-95" onclick="selectSize(this, 'M')">
+<span>M</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant">42</span>
+</button>
+<!-- L sélectionnée par défaut -->
+<button class="size-btn flex flex-col items-center justify-center py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm transition-all active:scale-95 relative" onclick="selectSize(this, 'L')">
+<span class="font-bold">L</span>
+<span class="font-body-sm text-[10px] text-on-primary-container">44</span>
+<span class="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.2 rounded-full bg-secondary-container text-on-secondary font-label-sm text-[8px] leading-tight shadow-sm whitespace-nowrap">
+            Populaire
+          </span>
+</button>
+<button class="size-btn flex flex-col items-center justify-center py-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md transition-all active:scale-95" onclick="selectSize(this, 'XL')">
+<span>XL</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant">46-48</span>
+</button>
+<button class="size-btn flex flex-col items-center justify-center py-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md transition-all active:scale-95" onclick="selectSize(this, 'XXL')">
+<span>XXL</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant">50+</span>
+</button>
+</div>
+</div>
+<!-- Quantité & Statut de Stock d'urgence -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">local_fire_department</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Disponibilité restreinte</p>
+<p class="font-body-sm text-body-sm text-secondary font-medium">Plus que 4 pièces en stock à Treichville</p>
+</div>
+</div>
+<!-- Stepper Quantité -->
+<div class="flex items-center gap-2 bg-surface-container-lowest px-2 py-1 rounded-lg shadow-sm">
+<button aria-label="Diminuer" class="w-7 h-7 flex items-center justify-center text-on-surface rounded active:bg-surface-variant" onclick="changeQty(-1)">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="font-headline-sm text-headline-sm min-w-[20px] text-center" id="product-qty">1</span>
+<button aria-label="Augmenter" class="w-7 h-7 flex items-center justify-center text-on-surface rounded active:bg-surface-variant" onclick="changeQty(1)">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 4. MODULE CONTEXTUEL STYLISTE IA ATELYA ("Composer un look autour de cette chemise") -->
+<section class="mt-space-lg mx-margin-mobile p-4 rounded-xl bg-gradient-to-br from-tertiary-container/15 via-surface-container-lowest to-surface-container-low shadow-sm flex flex-col gap-space-md" id="styliste-ia">
+<!-- En-tête du module IA -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-1">
+            Styliste IA ATELYA
+            <span class="px-1.5 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-[9px] uppercase tracking-wider">Sur-mesure</span>
+</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tenue complète harmonisée avec votre chemise</p>
+</div>
+</div>
+<!-- Badge harmonie IA -->
+<div class="flex flex-col items-end">
+<span class="font-label-md text-label-md text-primary font-bold">98% Harmonie</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant">Recommandation #1</span>
+</div>
+</div>
+<!-- Occasion Selector (Pilules scrollables) -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Occasion visée</span>
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+<button class="px-3 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md whitespace-nowrap shadow-sm">
+          Mariage / Cérémonie Riviera
+        </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-highest text-on-surface font-label-md text-label-md whitespace-nowrap">
+          Vendredi Chic Plateau
+        </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-highest text-on-surface font-label-md text-label-md whitespace-nowrap">
+          Afterwork Assinie
+        </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-highest text-on-surface font-label-md text-label-md whitespace-nowrap">
+          Culte Dimanche
+        </button>
+</div>
+</div>
+<!-- Note d'ancrage Pièce Maîtresse -->
+<div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-primary">lock</span>
+<span class="font-body-sm text-body-sm">
+        Chemise Lin Ivoire verrouillée comme <strong class="font-medium text-primary">pièce maîtresse</strong> du look.
+      </span>
+</div>
+<!-- Les 3 pièces coordonnées compactes -->
+<div class="flex flex-col gap-2.5">
+<!-- Article 1 : Chemise Lin (Pièce Maîtresse - Verrouillée) -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-12 h-14 rounded-md overflow-hidden bg-surface-container shrink-0">
+<img class="w-full h-full object-cover" data-alt="Ivory linen shirt detail on flat lay surface with gold embroidery accent, isolated chic studio product photo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA02Xym82tuAZmX96HR0K09Pmhn4QXqPU3giI2e1Hn7bzLXhnsZLXFBzkRID3F_W_SW7GunfaLsflUChFee2hzvoHkKCORW-_VX6txMQRHpj428QbaCl8_VC2S7OOIEe4rMt_aVqR5Z04d-aw-eyn_cokeeXSN4RsJSVNMpgz9QgL1g6MIJJWl52ERX42Dclo7IEsovU8v-499VFOAOJqlqcEriqnq2mikZwAGa33E"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-primary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">lock</span> Pièce sélectionnée
+            </span>
+<span class="font-label-md text-label-md text-on-surface truncate">Chemise Lin Brodé Ivoire</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Taille L • 15 000 FCFA</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mr-1" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<!-- Article 2 : Pantalon Chino coordonné -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-12 h-14 rounded-md overflow-hidden bg-surface-container shrink-0">
+<img class="w-full h-full object-cover" data-alt="Men sand-colored lightweight cotton chino trousers tailored cut, stylish contemporary West African menswear studio shot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtIQE1aUImMwlp17iwRHThPHl7tR4blJpNeOvszGknoKqQ051QNGWLhYNGHVNQXNmkkaMfoLpV6S6DT-PA_gCh5qDJPjC7upV5VSA44vWIwFfUPyrIesB5oV6QcrB4iYCoDLhfaoKpQq09lK-f1SR3o1El45LB4Xe9oi0hdIJWalO9FrccxQxdDxy3O049XSu4selwkLkVunSF4dIx8TEwRtK_l_mz-XFQllDP9Uw"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Pantalon Coordonné</span>
+<span class="font-label-md text-label-md text-on-surface truncate">Chino Coton Sable Marcory</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Atelier Marcory • 11 500 FCFA</span>
+</div>
+</div>
+<button class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-primary font-label-sm text-label-sm shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[14px]">cached</span>
+          Changer
+        </button>
+</div>
+<!-- Article 3 : Accessoire Artisanal Baoulé -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-12 h-14 rounded-md overflow-hidden bg-surface-container shrink-0">
+<img class="w-full h-full object-cover" data-alt="Traditional handcrafted men's bracelet with authentic Baoule brass beads and deep matte ebony wood spheres, luxury African men's jewelry on woven raffia." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA98Uxn1K-5fbevNxcOscGBeI8Xdm7syTXFGfBCJDF1GrASQWNpj1usdDuijDWX7f3Xw_-GoLeRSkopjCELWt4ubUrxcJN6TcJfWfjPJB4VKiWgoXt8L-7G1q2QAMbql5ZJiw9wcCkOng4vBrMFzCbb0l5QWXozouhhKi67Xaj33mgHTMLZF-YDy8u8EAcT9F5xvMqjQkJ8P6_uzJsIswztV2hd2S1JS1cRlBlNWW0"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Accessoire Finition</span>
+<span class="font-label-md text-label-md text-on-surface truncate">Perles Ébène &amp; Laiton Baoulé</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Orfèvre Adjamé • 4 500 FCFA</span>
+</div>
+</div>
+<button class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-primary font-label-sm text-label-sm shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[14px]">cached</span>
+          Changer
+        </button>
+</div>
+</div>
+<!-- Récapitulatif Tarifaire Pack & Bouton d'Achat Pack -->
+<div class="pt-2 flex flex-col gap-2">
+<div class="flex items-center justify-between text-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md">Total Look Complet (3 articles)</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-[10px] font-bold">
+            -2 500 FCFA en pack
+          </span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">31 000 FCFA</span>
+</div>
+<button class="w-full py-3 px-4 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-transform" onclick="orderFullLook()">
+<span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+        Commander le look complet (31 000 FCFA)
+      </button>
+<a class="text-center font-label-md text-label-md text-primary hover:underline flex items-center justify-center gap-1 pt-1" href="#">
+        Discuter avec ATELYA pour personnaliser sur-mesure
+        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</section>
+<!-- 5. Réassurance Abidjan & Fiche Vendeur Locale -->
+<section class="mt-space-lg px-margin-mobile flex flex-col gap-space-md">
+<!-- Grille Réassurance Express Abidjan -->
+<div class="grid grid-cols-3 gap-2 p-3 rounded-xl bg-surface-container-low text-center">
+<div class="flex flex-col items-center gap-1">
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-[20px]">moped</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Livraison 24h</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant leading-tight">Cocody, Yopougon, Marcory</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-[20px]">content_cut</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Retouches 48h</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant leading-tight">Ajustement offert en atelier</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest flex items-center justify-center text-secondary shadow-sm">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Wave / OM</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant leading-tight">Paiement 0% frais garanti</span>
+</div>
+</div>
+<!-- Encart Créateur & Atelier Treichville -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Portrait of master Ivorian tailor in his colorful sunny tailoring workshop in Treichville Abidjan, rolls of authentic fabrics and linen in background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChttCmX35-DsRah2vgwP9b_JdEcx3hMUPSKolBRLtaRv0HeektfyJJ3WG8JcbCVhDrixPYcibmc_LxWYRvxeMIzHxqJpeb0YA4SzKioTD4QwpvZntf0DRzvdM0QYIxg-j6Sg9XmxPrwjngrnpEucM1s3bmniU5OPXgOJcj0sLXA6rixcJWKQBk695AaEA11644-zTOVhxiE7C7OVmDx9ZGNIm_CKU_rbrtKpBdyaE"/>
+</div>
+<div>
+<div class="flex items-center gap-1">
+<h3 class="font-label-lg text-label-lg text-on-surface">Maison Wax &amp; Traditions</h3>
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Maître Tailleur depuis 2014</p>
+</div>
+</div>
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+          Certifié SAPÉA
+        </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        Atelier spécialisé dans les tenues cérémonielles métissées. Toutes nos chemises sont découpées et cousues à la main à la Rue 12 Treichville.
+      </p>
+<div class="flex items-center gap-2 pt-1">
+<a class="flex-1 py-2 px-3 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md text-center" href="#">
+          Visiter la boutique
+        </a>
+<a class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#25D366]/15 text-[#128C7E] font-label-md text-label-md" href="https://wa.me/22507000000" rel="noopener" target="_blank">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+          WhatsApp
+        </a>
+</div>
+</div>
+<!-- Avis clients vérifiés (Aperçu) -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-label-lg text-on-surface">Avis vérifiés Abidjan (142)</h3>
+<span class="font-label-md text-label-md text-primary">Voir tous</span>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Jean-Yves K.</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">• Riviera Golf</span>
+</div>
+<div class="flex text-secondary-container">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+          « Le tombé de la chemise est parfait pour mon mariage coutumier. La broderie dorée ne gratte pas et reste très sobre. Reçue en 24h chrono par livreur à Cocody. »
+        </p>
+</div>
+</div>
+</section>
+<!-- Modale Guide Morphologique Abidjan (Cachée par défaut) -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4" id="guide-modal">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">straighten</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Guide des Tailles Abidjan</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface" onclick="document.getElementById('guide-modal').classList.add('hidden')">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        Nos tailles respectent les carrures ivoiriennes avec aisance sous les bras pour garantir un port frais et digne.
+      </p>
+<div class="flex flex-col gap-2">
+<div class="grid grid-cols-3 gap-2 text-center p-2 rounded-lg bg-surface-container-high font-label-sm text-label-sm text-on-surface font-semibold">
+<span>Taille</span>
+<span>Tour Poitrine</span>
+<span>Stature recommandée</span>
+</div>
+<div class="grid grid-cols-3 gap-2 text-center p-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface">S (38-40)</span>
+<span>92 - 96 cm</span>
+<span>1m65 - 1m72</span>
+</div>
+<div class="grid grid-cols-3 gap-2 text-center p-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface">M (42)</span>
+<span>97 - 102 cm</span>
+<span>1m73 - 1m78</span>
+</div>
+<div class="grid grid-cols-3 gap-2 text-center p-2 rounded-lg bg-primary-container/15 font-body-sm text-body-sm font-medium text-primary">
+<span class="font-bold">L (44)</span>
+<span>103 - 108 cm</span>
+<span>1m78 - 1m85</span>
+</div>
+<div class="grid grid-cols-3 gap-2 text-center p-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface">XL (46-48)</span>
+<span>109 - 116 cm</span>
+<span>1m82 - 1m90</span>
+</div>
+</div>
+<button class="w-full py-2.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md" onclick="document.getElementById('guide-modal').classList.add('hidden')">
+        Compris, fermer
+      </button>
+</div>
+</div>
+<!-- 6. Sticky Bottom Action Bar -->
+<aside class="fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-xl shadow-[0_-4px_20px_rgba(11,93,59,0.10)] px-margin-mobile py-2.5 pb-safe flex items-center justify-between gap-3">
+<!-- Récapitulatif Prix -->
+<div class="flex flex-col min-w-0">
+<span class="font-body-sm text-[11px] text-on-surface-variant leading-none">Total article</span>
+<span class="font-headline-md text-headline-md text-primary font-bold tracking-tight">
+        15 000 <span class="text-[12px] font-semibold">FCFA</span>
+</span>
+</div>
+<!-- Actions d'Achat Rapide -->
+<div class="flex items-center gap-2">
+<!-- Bouton Paiement Direct Wave -->
+<button aria-label="Acheter avec Wave" class="h-11 px-3.5 rounded-lg bg-[#1DC3EC] text-white flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform" onclick="payWithWave()">
+<span class="material-symbols-outlined text-[19px]">account_balance_wallet</span>
+<span class="font-label-md text-label-md font-bold tracking-tight">Wave</span>
+</button>
+<!-- Bouton Panier SAPÉA -->
+<button class="h-11 px-4 rounded-lg bg-primary-container text-on-primary flex items-center gap-2 shadow-sm active:scale-95 transition-transform" onclick="addToCart()">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<span class="font-label-lg text-label-lg">Ajouter</span>
+</button>
+</div>
+</aside>
+<!-- Notification Toast Mobile -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-on-background text-inverse-on-surface font-label-md text-label-md shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300" id="toast">
+<span class="material-symbols-outlined text-[18px] text-tertiary-fixed">check_circle</span>
+<span id="toast-message">Chemise ajoutée au panier</span>
+</div>
+</div>
+<script>
+  // Gestion simple du carousel & indicateur
+  const carousel = document.getElementById('product-carousel');
+  const indicator = document.getElementById('slide-indicator');
+  if (carousel && indicator) {
+    carousel.addEventListener('scroll', () => {
+      const scrollPos = carousel.scrollLeft;
+      const width = carousel.offsetWidth;
+      const currentSlide = Math.round(scrollPos / width) + 1;
+      indicator.textContent = `${Math.min(Math.max(currentSlide, 1), 4)} / 4`;
+    });
+  }
+
+  // Sélection de taille
+  function selectSize(btn, size) {
+    document.querySelectorAll('.size-btn').forEach(b => {
+      b.classList.remove('bg-primary-container', 'text-on-primary', 'font-bold');
+      b.classList.add('bg-surface-container-high', 'text-on-surface');
+      const smallText = b.querySelector('span:last-child');
+      if (smallText) {
+        smallText.classList.remove('text-on-primary-container');
+        smallText.classList.add('text-on-surface-variant');
+      }
+    });
+
+    btn.classList.add('bg-primary-container', 'text-on-primary', 'font-bold');
+    btn.classList.remove('bg-surface-container-high', 'text-on-surface');
+    const activeSmall = btn.querySelector('span:last-child');
+    if (activeSmall) {
+      activeSmall.classList.add('text-on-primary-container');
+      activeSmall.classList.remove('text-on-surface-variant');
+    }
+  }
+
+  // Stepper Quantité
+  function changeQty(delta) {
+    const el = document.getElementById('product-qty');
+    let qty = parseInt(el.textContent, 10) + delta;
+    if (qty >= 1 && qty <= 4) {
+      el.textContent = qty;
+    }
+  }
+
+  // Favoris
+  function toggleFavorite(btn) {
+    const icon = btn.querySelector('.material-symbols-outlined');
+    const isFav = icon.textContent === 'favorite';
+    if (isFav) {
+      icon.textContent = 'favorite_border';
+      icon.classList.remove('text-secondary-container');
+      showToast('Retiré des favoris');
+    } else {
+      icon.textContent = 'favorite';
+      icon.classList.add('text-secondary-container');
+      showToast('Enregistré dans vos coups de cœur');
+    }
+  }
+
+  // Toast feedback
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-message');
+    toastMsg.textContent = msg;
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    toast.classList.add('opacity-100', 'translate-y-2');
+    setTimeout(() => {
+      toast.classList.add('opacity-0', 'pointer-events-none');
+      toast.classList.remove('opacity-100', 'translate-y-2');
+    }, 2400);
+  }
+
+  function addToCart() {
+    showToast('Chemise Lin Ivoire ajoutée au panier !');
+  }
+
+  function payWithWave() {
+    showToast('Redirection vers Wave Money CI...');
+  }
+
+  function orderFullLook() {
+    showToast('Pack Look Riviera (3 articles) ajouté au panier !');
+  }
+</script></main></body></html>
