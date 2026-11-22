@@ -12,7 +12,12 @@ import { CartPage } from '@/pages/public/CartPage';
 import { StylistPage } from '@/pages/public/StylistPage';
 
 import { SellerDashboardPage } from '@/pages/seller/SellerDashboardPage';
+import { SellerProductsPage } from '@/pages/seller/SellerProductsPage';
+import { SellerNewProductPage } from '@/pages/seller/SellerNewProductPage';
+
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
+import { AdminSellersPage } from '@/pages/admin/AdminSellersPage';
+import { AdminProductsPage } from '@/pages/admin/AdminProductsPage';
 
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
@@ -45,7 +50,8 @@ export const App: React.FC = () => {
       >
         <Route index element={<Navigate to="/vendeur/dashboard" replace />} />
         <Route path="dashboard" element={<SellerDashboardPage />} />
-        <Route path="produits" element={<SellerDashboardPage />} />
+        <Route path="produits" element={<SellerProductsPage />} />
+        <Route path="produits/nouveau" element={<SellerNewProductPage />} />
         <Route path="commandes" element={<SellerDashboardPage />} />
         <Route path="portefeuille" element={<SellerDashboardPage />} />
         <Route path="parametres" element={<SellerDashboardPage />} />
@@ -62,8 +68,8 @@ export const App: React.FC = () => {
       >
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboardPage />} />
-        <Route path="vendeurs" element={<AdminDashboardPage />} />
-        <Route path="produits" element={<AdminDashboardPage />} />
+        <Route path="vendeurs" element={<AdminSellersPage />} />
+        <Route path="produits" element={<AdminProductsPage />} />
         <Route path="utilisateurs" element={<AdminDashboardPage />} />
         <Route path="wallets" element={<AdminDashboardPage />} />
         <Route path="parametres" element={<AdminDashboardPage />} />
