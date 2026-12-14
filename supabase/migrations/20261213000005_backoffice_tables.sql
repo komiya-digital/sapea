@@ -150,7 +150,7 @@ CREATE POLICY "Générations IA consultables par les administrateurs"
 CREATE POLICY "Lecture des notifications par l'audience cible ou par les administrateurs"
     ON public.platform_notifications FOR SELECT
     USING (public.is_admin() OR EXISTS (
-        SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = audience
+        SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role::text = audience
     ));
 
 -- support_tickets : consultation par l'acheteur concerné ou par les administrateurs
