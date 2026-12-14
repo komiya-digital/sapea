@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
-import type { Product, GeneratedLook } from '@/types/models';
+import type { Product, GeneratedLook, GeneratedLookReferenceModel } from '@/types/models';
+import { STYLIST_REFERENCE_MODELS, type StylistReferenceModel } from '@/data/stylistReferenceModels';
 
 export interface StylistRequestParams {
   gender: 'homme' | 'femme' | 'mixte';
@@ -7,6 +8,8 @@ export interface StylistRequestParams {
   budgetMaxXOF: number;
   userMessage?: string;
   preferredColors?: string[];
+  visualStyleActive?: boolean;
+  referenceModelId?: string;
 }
 
 export interface CandidateItem {
@@ -296,7 +299,121 @@ export const CURATED_STYLIST_POOL: CandidateItem[] = [
   },
 ];
 
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function toReferenceMetadata(model: StylistReferenceModel): GeneratedLookReferenceModel {
+  return {
+    id: model.id,
+    code: model.code,
+    title: model.title,
+    subtitle: model.subtitle,
+    palette: model.palette,
+    leftPieces: model.leftPieces,
+    centerSilhouette: model.centerSilhouette,
+    rightAccessories: model.rightAccessories,
+  };
+}
+
+function scoreCandidateForModel(candidate: CandidateItem, model: StylistReferenceModel): number {
+  const haystack = normalizeText(
+    `${candidate.product.name} ${candidate.product.description} ${candidate.selectedColor}`
+  );
+  let score = 0;
+
+  for (const kw of model.keywords) {
+    if (haystack.includes(normalizeText(kw))) score += 3;
+  }
+  for (const p of model.palette) {
+    if (haystack.includes(normalizeText(p.name.split(' ')[0]))) score += 4;
+  }
+  for (const piece of [...model.leftPieces, ...model.rightAccessories]) {
+    if (piece.role === candidate.role) {
+      const colorWord = normalizeText(piece.color.split('/')[0].trim());
+      if (colorWord && haystack.includes(colorWord)) score += 4;
+    }
+  }
+  return score;
+}
+
+function pickBestCandidate(
+  candidates: CandidateItem[],
+  role: 'top' | 'bottom' | 'shoes' | 'accessory',
+  model: StylistReferenceModel,
+  maxPrice: number,
+  fallbackPool: CandidateItem[]
+): CandidateItem | undefined {
+  const roleMatches = candidates
+    .filter((c) => c.role === role && c.priceXOF <= maxPrice)
+    .sort((a, b) => scoreCandidateForModel(b, model) - scoreCandidateForModel(a, model));
+
+  if (roleMatches.length > 0) return roleMatches[0];
+
+  const anyAffordable = fallbackPool
+    .filter((c) => c.priceXOF <= maxPrice)
+    .sort((a, b) => scoreCandidateForModel(b, model) - scoreCandidateForModel(a, model));
+  return anyAffordable[0];
+}
+
 export const stylistService = {
+  /**
+   * Sélectionne uniquement un ou plusieurs des 10 modèles de référence
+   * en fonction de la demande utilisateur (occasion, message, couleurs, modèle ciblé).
+   */
+  matchReferenceModels(params: StylistRequestParams): StylistReferenceModel[] {
+    if (params.referenceModelId) {
+      const exact = STYLIST_REFERENCE_MODELS.find((m) => m.id === params.referenceModelId);
+      if (exact) {
+        const others = STYLIST_REFERENCE_MODELS.filter((m) => m.id !== exact.id).slice(0, 2);
+        return [exact, ...others];
+      }
+    }
+
+    const occNorm = normalizeText(params.occasion || '');
+    const msgNorm = normalizeText(params.userMessage || '');
+    const prefColors = (params.preferredColors || []).map(normalizeText);
+
+    const scored = STYLIST_REFERENCE_MODELS.map((model) => {
+      let score = 0;
+
+      for (const occ of model.occasions) {
+        const o = normalizeText(occ);
+        if (occNorm && (o.includes(occNorm) || occNorm.includes(o))) {
+          score += 10;
+        } else if (occNorm) {
+          const words = occNorm.split(/\s+/).filter((w) => w.length > 3);
+          for (const w of words) {
+            if (o.includes(w)) score += 4;
+          }
+        }
+      }
+
+      if (msgNorm) {
+        for (const kw of model.keywords) {
+          if (msgNorm.includes(normalizeText(kw))) score += 6;
+        }
+        const modelText = normalizeText(`${model.title} ${model.subtitle} ${model.centerSilhouette}`);
+        const msgWords = msgNorm.split(/\s+/).filter((w) => w.length > 3);
+        for (const w of msgWords) {
+          if (modelText.includes(w)) score += 3;
+        }
+      }
+
+      for (const color of prefColors) {
+        const paletteStr = normalizeText(model.palette.map((p) => p.name).join(' '));
+        if (color && paletteStr.includes(color)) score += 5;
+      }
+
+      return { model, score };
+    }).sort((a, b) => b.score - a.score);
+
+    return scored.slice(0, 3).map((s) => s.model);
+  },
+
   /**
    * Filtrage déterministe strict des candidats dans la vraie base Supabase
    * Règle anti-hallucination : Seuls les articles existants, approuvés, en stock et d'un marchand actif
@@ -354,132 +471,209 @@ export const stylistService = {
   },
 
   /**
-   * Génération de 3 tenues (ESSENTIEL, ÉQUILIBRÉ, SIGNATURE) selon les règles de style SAPÉA
+   * Génération de 3 tenues (ESSENTIEL, ÉQUILIBRÉ, SIGNATURE)
+   * suivant UNIQUEMENT les modèles de référence sélectionnés et les produits réels de la base.
    */
   async generateLooks(params: StylistRequestParams): Promise<GeneratedLook[]> {
     const candidates = await this.getCandidateProducts(params.gender, params.budgetMaxXOF);
+    const matchedModels = this.matchReferenceModels(params);
 
-    const tops = candidates.filter((c) => c.role === 'top');
-    const bottoms = candidates.filter((c) => c.role === 'bottom');
-    const shoes = candidates.filter((c) => c.role === 'shoes');
-    const accessories = candidates.filter((c) => c.role === 'accessory');
+    const modelEssentiel = matchedModels[0] || STYLIST_REFERENCE_MODELS[4];
+    const modelEquilibre = matchedModels[1] || matchedModels[0] || STYLIST_REFERENCE_MODELS[8];
+    const modelSignature = matchedModels[2] || matchedModels[0] || STYLIST_REFERENCE_MODELS[0];
 
     const looks: GeneratedLook[] = [];
 
-    // --- 1. PALIER ESSENTIEL (Sobre, minimaliste, économique) ---
-    const topE = tops[0] || candidates[0];
-    const bottomOrShoeE = (params.gender === 'femme' ? shoes[0] : bottoms[0]) || candidates[1] || candidates[0];
-    const totalE = topE.priceXOF + bottomOrShoeE.priceXOF;
+    // --- 1. PALIER ESSENTIEL (Basé strictement sur le modèle de référence sélectionné) ---
+    const topE = pickBestCandidate(candidates, 'top', modelEssentiel, params.budgetMaxXOF, candidates);
+    if (topE) {
+      const remainingE = params.budgetMaxXOF - topE.priceXOF;
+      const secondaryRoleE = params.gender === 'femme' ? 'shoes' : 'bottom';
+      const bottomOrShoeE =
+        pickBestCandidate(
+          candidates.filter((c) => c.product.id !== topE.product.id),
+          secondaryRoleE,
+          modelEssentiel,
+          remainingE,
+          candidates.filter((c) => c.product.id !== topE.product.id)
+        ) || topE;
+      const totalE =
+        bottomOrShoeE.product.id === topE.product.id
+          ? topE.priceXOF
+          : topE.priceXOF + bottomOrShoeE.priceXOF;
 
-    if (totalE <= params.budgetMaxXOF) {
-      looks.push({
-        id: 'look-essentiel',
-        tier: 'ESSENTIEL',
-        title: 'Élégance Essentielle du Quotidien',
-        stylist_rationale: `Une silhouette équilibrée et pratique, idéale pour "${params.occasion}". Des pièces respirantes conçues pour la journée sans compromettre l'allure.`,
-        total_price: totalE,
-        budget_delta: params.budgetMaxXOF - totalE,
-        items: [
-          {
-            product: topE.product,
-            role: topE.role,
-            is_locked: false,
-            selected_size: topE.selectedSize,
-            selected_color: topE.selectedColor,
-          },
-          {
-            product: bottomOrShoeE.product,
-            role: bottomOrShoeE.role,
-            is_locked: false,
-            selected_size: bottomOrShoeE.selectedSize,
-            selected_color: bottomOrShoeE.selectedColor,
-          },
-        ],
-      });
-    }
-
-    // --- 2. PALIER ÉQUILIBRÉ (Recommandé, tenue complète 3 pièces) ---
-    const topEq = tops[0] || candidates[0];
-    const bottomEq = bottoms[0] || accessories[0] || candidates[1];
-    const shoeEq = shoes[0] || candidates[2];
-    const totalEq = topEq.priceXOF + bottomEq.priceXOF + shoeEq.priceXOF;
-
-    if (totalEq <= params.budgetMaxXOF) {
-      looks.push({
-        id: 'look-equilibre',
-        tier: 'ÉQUILIBRÉ',
-        title: 'L’Harmonie Contemporaine Ivoirienne',
-        stylist_rationale: `Le juste équilibre entre matières naturelles et modernisme abidjanais. Recommandé pour "${params.occasion}" pour une prestance assurée.`,
-        total_price: totalEq,
-        budget_delta: params.budgetMaxXOF - totalEq,
-        items: [
-          {
-            product: topEq.product,
-            role: 'top',
-            is_locked: false,
-            selected_size: topEq.selectedSize,
-            selected_color: topEq.selectedColor,
-          },
-          {
-            product: bottomEq.product,
-            role: 'bottom',
-            is_locked: false,
-            selected_size: bottomEq.selectedSize,
-            selected_color: bottomEq.selectedColor,
-          },
-          {
-            product: shoeEq.product,
-            role: 'shoes',
-            is_locked: false,
-            selected_size: shoeEq.selectedSize,
-            selected_color: shoeEq.selectedColor,
-          },
-        ],
-      });
-    }
-
-    // --- 3. PALIER SIGNATURE (Création locale haut de gamme) ---
-    const topSig = tops[tops.length - 1] || candidates[0];
-    const shoeSig = shoes[shoes.length - 1] || candidates[1];
-    const accSig = accessories[0] || bottoms[0] || candidates[2];
-    const totalSig = topSig.priceXOF + shoeSig.priceXOF + (accSig ? accSig.priceXOF : 0);
-
-    if (totalSig <= params.budgetMaxXOF) {
-      looks.push({
-        id: 'look-signature',
-        tier: 'SIGNATURE',
-        title: 'Tenue Signature Créateur',
-        stylist_rationale: `Une création artisanale remarquable mettant en valeur l'identité et le savoir-faire des meilleurs ateliers locaux pour briller lors de "${params.occasion}".`,
-        total_price: totalSig,
-        budget_delta: params.budgetMaxXOF - totalSig,
-        items: [
-          {
-            product: topSig.product,
-            role: 'top',
-            is_locked: false,
-            selected_size: topSig.selectedSize,
-            selected_color: topSig.selectedColor,
-          },
-          {
-            product: shoeSig.product,
-            role: 'shoes',
-            is_locked: false,
-            selected_size: shoeSig.selectedSize,
-            selected_color: shoeSig.selectedColor,
-          },
-          ...(accSig
+      if (totalE <= params.budgetMaxXOF) {
+        const itemsE =
+          bottomOrShoeE.product.id === topE.product.id
             ? [
                 {
-                  product: accSig.product,
-                  role: accSig.role,
+                  product: topE.product,
+                  role: topE.role,
                   is_locked: false,
-                  selected_size: accSig.selectedSize,
-                  selected_color: accSig.selectedColor,
+                  selected_size: topE.selectedSize,
+                  selected_color: topE.selectedColor,
                 },
               ]
-            : []),
-        ],
-      });
+            : [
+                {
+                  product: topE.product,
+                  role: topE.role,
+                  is_locked: false,
+                  selected_size: topE.selectedSize,
+                  selected_color: topE.selectedColor,
+                },
+                {
+                  product: bottomOrShoeE.product,
+                  role: bottomOrShoeE.role,
+                  is_locked: false,
+                  selected_size: bottomOrShoeE.selectedSize,
+                  selected_color: bottomOrShoeE.selectedColor,
+                },
+              ];
+
+        looks.push({
+          id: 'look-essentiel',
+          tier: 'ESSENTIEL',
+          title: `${modelEssentiel.code} · ${modelEssentiel.title}`,
+          stylist_rationale: `Basé sur le modèle de référence ${modelEssentiel.code} (${modelEssentiel.title}) pour « ${params.occasion} », assemblé uniquement avec des articles disponibles en base.`,
+          total_price: totalE,
+          budget_delta: params.budgetMaxXOF - totalE,
+          reference_model: toReferenceMetadata(modelEssentiel),
+          items: itemsE,
+        });
+      }
+    }
+
+    // --- 2. PALIER ÉQUILIBRÉ (Tenue 3 pièces fidèle au modèle de référence) ---
+    const topEq = pickBestCandidate(candidates, 'top', modelEquilibre, params.budgetMaxXOF, candidates);
+    const bottomEq = topEq
+      ? pickBestCandidate(
+          candidates.filter((c) => c.product.id !== topEq.product.id),
+          'bottom',
+          modelEquilibre,
+          params.budgetMaxXOF - topEq.priceXOF,
+          candidates.filter((c) => c.product.id !== topEq.product.id)
+        )
+      : undefined;
+    const shoeEq =
+      topEq && bottomEq
+        ? pickBestCandidate(
+            candidates.filter(
+              (c) => c.product.id !== topEq.product.id && c.product.id !== bottomEq.product.id
+            ),
+            'shoes',
+            modelEquilibre,
+            params.budgetMaxXOF - topEq.priceXOF - bottomEq.priceXOF,
+            candidates.filter(
+              (c) => c.product.id !== topEq.product.id && c.product.id !== bottomEq.product.id
+            )
+          )
+        : undefined;
+
+    if (topEq && bottomEq && shoeEq) {
+      const totalEq = topEq.priceXOF + bottomEq.priceXOF + shoeEq.priceXOF;
+      if (totalEq <= params.budgetMaxXOF) {
+        looks.push({
+          id: 'look-equilibre',
+          tier: 'ÉQUILIBRÉ',
+          title: `${modelEquilibre.code} · ${modelEquilibre.title}`,
+          stylist_rationale: `Composition 3 pièces calquée sur le modèle ${modelEquilibre.code} (${modelEquilibre.title}) pour « ${params.occasion} », avec produits réels SAPÉA.`,
+          total_price: totalEq,
+          budget_delta: params.budgetMaxXOF - totalEq,
+          reference_model: toReferenceMetadata(modelEquilibre),
+          items: [
+            {
+              product: topEq.product,
+              role: 'top',
+              is_locked: false,
+              selected_size: topEq.selectedSize,
+              selected_color: topEq.selectedColor,
+            },
+            {
+              product: bottomEq.product,
+              role: 'bottom',
+              is_locked: false,
+              selected_size: bottomEq.selectedSize,
+              selected_color: bottomEq.selectedColor,
+            },
+            {
+              product: shoeEq.product,
+              role: 'shoes',
+              is_locked: false,
+              selected_size: shoeEq.selectedSize,
+              selected_color: shoeEq.selectedColor,
+            },
+          ],
+        });
+      }
+    }
+
+    // --- 3. PALIER SIGNATURE (Silhouette complète + accessoire du modèle de référence) ---
+    const topSig = pickBestCandidate(candidates, 'top', modelSignature, params.budgetMaxXOF, candidates);
+    const shoeSig = topSig
+      ? pickBestCandidate(
+          candidates.filter((c) => c.product.id !== topSig.product.id),
+          'shoes',
+          modelSignature,
+          params.budgetMaxXOF - topSig.priceXOF,
+          candidates.filter((c) => c.product.id !== topSig.product.id)
+        )
+      : undefined;
+    const accSig =
+      topSig && shoeSig
+        ? pickBestCandidate(
+            candidates.filter(
+              (c) => c.product.id !== topSig.product.id && c.product.id !== shoeSig.product.id
+            ),
+            'accessory',
+            modelSignature,
+            params.budgetMaxXOF - topSig.priceXOF - shoeSig.priceXOF,
+            candidates.filter(
+              (c) => c.product.id !== topSig.product.id && c.product.id !== shoeSig.product.id
+            )
+          )
+        : undefined;
+
+    if (topSig && shoeSig) {
+      const totalSig = topSig.priceXOF + shoeSig.priceXOF + (accSig ? accSig.priceXOF : 0);
+      if (totalSig <= params.budgetMaxXOF) {
+        looks.push({
+          id: 'look-signature',
+          tier: 'SIGNATURE',
+          title: `${modelSignature.code} · ${modelSignature.title}`,
+          stylist_rationale: `Interprétation Signature du modèle de référence ${modelSignature.code} (${modelSignature.title}) pour « ${params.occasion} », respectant strictement votre budget.`,
+          total_price: totalSig,
+          budget_delta: params.budgetMaxXOF - totalSig,
+          reference_model: toReferenceMetadata(modelSignature),
+          items: [
+            {
+              product: topSig.product,
+              role: 'top',
+              is_locked: false,
+              selected_size: topSig.selectedSize,
+              selected_color: topSig.selectedColor,
+            },
+            {
+              product: shoeSig.product,
+              role: 'shoes',
+              is_locked: false,
+              selected_size: shoeSig.selectedSize,
+              selected_color: shoeSig.selectedColor,
+            },
+            ...(accSig
+              ? [
+                  {
+                    product: accSig.product,
+                    role: accSig.role,
+                    is_locked: false,
+                    selected_size: accSig.selectedSize,
+                    selected_color: accSig.selectedColor,
+                  },
+                ]
+              : []),
+          ],
+        });
+      }
     }
 
     // Si le budget est très serré et aucun des 3 tiers n'est rentré dans le budget
@@ -488,10 +682,11 @@ export const stylistService = {
       looks.push({
         id: 'look-single',
         tier: 'ESSENTIEL',
-        title: 'Pièce Maîtresse à ton Budget',
-        stylist_rationale: `Une pièce forte adaptée à "${params.occasion}", facilement combinable avec vos vêtements existants.`,
+        title: `${modelEssentiel.code} · Pièce Maîtresse`,
+        stylist_rationale: `Pièce maîtresse inspirée du modèle ${modelEssentiel.code} pour « ${params.occasion} », sélectionnée dans votre budget.`,
         total_price: single.priceXOF,
         budget_delta: params.budgetMaxXOF - single.priceXOF,
+        reference_model: toReferenceMetadata(modelEssentiel),
         items: [
           {
             product: single.product,

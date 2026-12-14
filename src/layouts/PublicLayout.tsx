@@ -6,9 +6,9 @@ import { MobileNav } from '@/components/common/MobileNav';
 
 export const PublicLayout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-sapea-cream selection:bg-sapea-green-light">
+    <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body-md antialiased selection:bg-primary-fixed">
       <Header />
-      <main className="flex-1">
+      <main className="w-full bg-surface flex-1">
         <Outlet />
       </main>
       <Footer />

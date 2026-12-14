@@ -3,14 +3,17 @@
 @tailwind utilities;
 
 @layer base {
-  html {
+  html, body {
+    margin: 0;
+    padding: 0;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
   }
-  
+
   body {
-    @apply bg-sapea-cream font-body text-sapea-charcoal antialiased;
+    @apply bg-surface font-body-md text-on-surface antialiased;
     min-height: 100vh;
+    overscroll-behavior: none;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -18,11 +21,29 @@
   }
 }
 
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  user-select: none;
+  vertical-align: middle;
+}
+
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Custom micro-interactions & utility classes */
 .sapea-glass {
-  background: rgba(248, 246, 241, 0.85);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(252, 249, 248, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .sapea-pill {
@@ -35,12 +56,150 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F0EDED;
+  background: #f0eded;
 }
 ::-webkit-scrollbar-thumb {
-  background: #BFC9C0;
+  background: #bfc9c0;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #0B5D3B;
+  background: #004429;
+}
+
+/* ============================================================================
+   SAPÉA Motion & Visual Polish (GPU-composited transform & opacity only)
+   ============================================================================ */
+@keyframes sapeaFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sapeaFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(0.6deg);
+  }
+}
+
+@keyframes sapeaFloatAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(-0.6deg);
+  }
+}
+
+@keyframes sapeaHaloDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8px, -10px, 0) scale(1.04);
+  }
+}
+
+@keyframes sapeaAiGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(22, 160, 133, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 20px 4px rgba(22, 160, 133, 0.34);
+  }
+}
+
+@keyframes sapeaPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-sapea-fade-up {
+  animation: sapeaFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sapea-float {
+  animation: sapeaFloat 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-sapea-float-alt {
+  animation: sapeaFloatAlt 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-sapea-halo {
+  animation: sapeaHaloDrift 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-sapea-ai-glow {
+  animation: sapeaAiGlow 3.2s ease-in-out infinite;
+}
+
+.animate-sapea-pop {
+  animation: sapeaPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Mobile: gentler float amplitude & disable continuous halo drift to save battery */
+@media (max-width: 767px) {
+  @keyframes sapeaFloat {
+    0%, 100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -4px, 0);
+    }
+  }
+
+  .animate-sapea-halo {
+    animation: none;
+  }
+}
+
+/* Desktop pointer-only subtle parallax helper */
+@media (hover: hover) and (pointer: fine) {
+  .sapea-parallax-layer {
+    transform: translate3d(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px), 0);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sapea-parallax-layer-deep {
+    transform: translate3d(calc(var(--px, 0) * -1.4px), calc(var(--py, 0) * -1.4px), 0);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Accessibility: respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto;
+  }
+  .animate-sapea-fade-up,
+  .animate-sapea-float,
+  .animate-sapea-float-alt,
+  .animate-sapea-halo,
+  .animate-sapea-ai-glow,
+  .animate-sapea-pop,
+  .animate-bounce-slow {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }

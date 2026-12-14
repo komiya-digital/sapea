@@ -1,252 +1,288 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { CheckCircle2, XCircle, AlertTriangle, Search, Wallet } from 'lucide-react';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { AdminConfirmModal } from '@/components/admin/AdminConfirmModal';
 import {
-  CheckCircle2,
-  XCircle,
-  Clock,
-  AlertTriangle,
-  Search,
-  Eye,
-} from 'lucide-react';
-import { formatFCFA } from '@/lib/utils';
+  adminBackofficeService,
+  type AdminWalletView,
+  type TopupRequestView,
+} from '@/services/adminBackofficeService';
+import { formatFCFA, formatDateFR } from '@/lib/utils';
 
-interface TopupRequest {
-  id: string;
-  seller_name: string;
-  seller_shop: string;
-  amount_xof: number;
-  payment_method: 'wave' | 'orange_money' | 'mtn_money';
-  payment_reference: string;
-  submitted_at: string;
-  status: 'pending_verification' | 'approved' | 'rejected';
+type RequestFilter = 'all' | 'pending' | 'approved' | 'rejected';
+
+type ConfirmState =
+  | { type: 'approve'; request: TopupRequestView }
+  | { type: 'reject'; request: TopupRequestView }
+  | null;
+
+interface TopupConfirmConfig {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  requireReason: boolean;
+  variant: 'primary' | 'danger';
 }
 
-const MOCK_REQUESTS: TopupRequest[] = [
-  {
-    id: 'req-001',
-    seller_name: 'Koné Mariam',
-    seller_shop: 'Atelier Kente & Soie',
-    amount_xof: 50000,
-    payment_method: 'wave',
-    payment_reference: 'WAVE-2026-11-22-001',
-    submitted_at: new Date(Date.now() - 3600000 * 2).toISOString(),
-    status: 'pending_verification',
-  },
-  {
-    id: 'req-002',
-    seller_name: 'Traoré Ibrahima',
-    seller_shop: 'Le Dandy',
-    amount_xof: 25000,
-    payment_method: 'orange_money',
-    payment_reference: 'OM-2026-11-22-002',
-    submitted_at: new Date(Date.now() - 3600000 * 24).toISOString(),
-    status: 'approved',
-  },
-  {
-    id: 'req-003',
-    seller_name: 'Yao Estelle',
-    seller_shop: 'Boutique Lumière',
-    amount_xof: 10000,
-    payment_method: 'mtn_money',
-    payment_reference: 'MTN-2026-11-22-003',
-    submitted_at: new Date(Date.now() - 3600000 * 48).toISOString(),
-    status: 'rejected',
-  },
-];
+function buildTopupConfirmConfig(confirm: NonNullable<ConfirmState>): TopupConfirmConfig {
+  switch (confirm.type) {
+    case 'approve':
+      return {
+        title: 'Valider la recharge',
+        description: `La recharge de ${confirm.request.seller_name} (${formatFCFA(confirm.request.amount_xof)}) sera créditée au portefeuille du vendeur après vérification effective.`,
+        confirmLabel: 'Valider',
+        requireReason: false,
+        variant: 'primary',
+      };
+    case 'reject':
+      return {
+        title: 'Refuser la recharge',
+        description: `La recharge de ${confirm.request.seller_name} (${formatFCFA(confirm.request.amount_xof)}) sera refusée et ne créera aucun solde.`,
+        confirmLabel: 'Refuser',
+        requireReason: true,
+        variant: 'danger',
+      };
+  }
+}
 
 export const AdminWalletsPage: React.FC = () => {
-  const [requests, setRequests] = useState<TopupRequest[]>(MOCK_REQUESTS);
+  const [requests, setRequests] = useState<TopupRequestView[]>([]);
+  const [wallets, setWallets] = useState<AdminWalletView[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<'all' | 'pending_verification' | 'approved' | 'rejected'>('all');
-  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const [filter, setFilter] = useState<RequestFilter>('all');
+  const [confirm, setConfirm] = useState<ConfirmState>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleAction = (id: string, action: 'approve' | 'reject') => {
-    setRequests((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status: action === 'approve' ? 'approved' : 'rejected' } : r))
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [requestsRes, walletsRes] = await Promise.all([
+      adminBackofficeService.getTopupRequests(),
+      adminBackofficeService.getWallets(),
+    ]);
+    if (requestsRes.error || walletsRes.error) {
+      setError('Erreur de chargement des demandes de recharge ou des portefeuilles.');
+    } else {
+      setError(null);
+      setRequests(requestsRes.requests || []);
+      setWallets(walletsRes.wallets || []);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleConfirm = async (reason?: string) => {
+    if (!confirm) return;
+    setSubmitting(true);
+    const decision = confirm.type === 'approve' ? 'approve' : 'reject';
+    const result = await adminBackofficeService.reviewTopupRequest(confirm.request.id, decision, reason);
+    setSubmitting(false);
+    if (result.error) {
+      setError(result.error.message);
+      return;
+    }
+    setConfirm(null);
+    setFeedback(
+      decision === 'approve'
+        ? `Recharge approuvée pour ${confirm.request.seller_name}.`
+        : `Recharge refusée pour ${confirm.request.seller_name}.`
     );
-    setActionFeedback(
-      action === 'approve'
-        ? `✅ Recharge approuvée — le solde du vendeur a été crédité.`
-        : `❌ Recharge refusée — le vendeur sera notifié.`
-    );
-    setTimeout(() => setActionFeedback(null), 4000);
+    setTimeout(() => setFeedback(null), 4000);
+    await load();
   };
 
   const filtered = requests.filter((r) => {
-    const matchSearch =
-      !search ||
-      r.seller_name.toLowerCase().includes(search.toLowerCase()) ||
-      r.seller_shop.toLowerCase().includes(search.toLowerCase()) ||
-      r.payment_reference.toLowerCase().includes(search.toLowerCase());
     const matchFilter = filter === 'all' || r.status === filter;
-    return matchSearch && matchFilter;
+    const q = search.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      (r.seller_name || '').toLowerCase().includes(q) ||
+      (r.payment_reference || '').toLowerCase().includes(q);
+    return matchFilter && matchSearch;
   });
 
-  const pendingCount = requests.filter((r) => r.status === 'pending_verification').length;
+  const confirmCfg = confirm ? buildTopupConfirmConfig(confirm) : null;
 
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900 font-serif">
-            Gestion des Portefeuilles Vendeurs
-          </h1>
-          <p className="text-sm text-stone-600 mt-1">
-            Validez les demandes de recharge manuellement. Aucun solde ne peut être crédité sans vérification.
+          <h1 className="text-2xl font-heading font-extrabold text-[#1F1F1F]">Recharges & Portefeuilles Vendeurs</h1>
+          <p className="text-xs sm:text-sm text-[#1F1F1F]/65 mt-1">
+            Validez les demandes de recharge manuellement. Aucun solde ne peut être crédité sans vérification effective.
           </p>
         </div>
-        {pendingCount > 0 && (
+        {requests.filter((r) => r.status === 'pending_verification').length > 0 && (
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 text-amber-800 text-xs font-bold rounded-full border border-amber-200">
             <AlertTriangle className="w-4 h-4" />
-            {pendingCount} en attente
+            {requests.filter((r) => r.status === 'pending_verification').length} en attente
           </span>
         )}
       </div>
 
-      {actionFeedback && (
-        <div className="bg-[#0B5D3B]/10 border border-[#0B5D3B]/25 text-[#0B5D3B] px-4 py-3 rounded-xl text-sm font-medium">
-          {actionFeedback}
+      {feedback && (
+        <div className="p-3 bg-[#0B5D3B]/10 border border-[#0B5D3B]/25 text-[#0B5D3B] rounded-xl text-xs font-heading font-semibold">
+          {feedback}
         </div>
       )}
+      {error && <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs">{error}</div>}
 
-      {/* Filtres & recherche */}
+      {/* Filtres */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1F1F1F]/45" />
           <input
             type="text"
             placeholder="Rechercher vendeur, boutique ou référence..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 pr-4 py-2 w-full border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D3B]/30"
+            className="pl-9 pr-4 py-2 w-full rounded-xl border border-[#1F1F1F]/20 bg-white text-xs text-[#1F1F1F] focus:outline-none focus:ring-2 focus:ring-[#0B5D3B]"
           />
         </div>
-        <div className="flex items-center gap-1.5 bg-stone-100 p-1 rounded-xl text-xs font-semibold">
-          {(['all', 'pending_verification', 'approved', 'rejected'] as const).map((s) => (
+        <div className="flex items-center gap-1.5 bg-[#F8F6F1] p-1 rounded-xl border border-[#1F1F1F]/10 text-xs font-heading font-semibold">
+          {(['all', 'pending', 'approved', 'rejected'] as const).map((s) => (
             <button
               key={s}
+              type="button"
               onClick={() => setFilter(s)}
-              className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition ${
-                filter === s ? 'bg-white shadow-sm text-stone-900' : 'text-stone-500 hover:text-stone-900'
+              className={`px-3 py-1.5 rounded-lg transition ${
+                filter === s ? 'bg-[#0B5D3B] text-white shadow-sm' : 'text-[#1F1F1F]/70 hover:bg-[#1F1F1F]/5'
               }`}
             >
-              {s === 'all' && 'Toutes'}
-              {s === 'pending_verification' && '⏳ En attente'}
-              {s === 'approved' && '✅ Approuvées'}
-              {s === 'rejected' && '❌ Refusées'}
+              {s === 'all' ? 'Toutes' : s === 'pending' ? 'En attente' : s === 'approved' ? 'Approuvées' : 'Refusées'}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Tableau des demandes */}
-      <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
-        <table className="w-full text-sm">
-          <thead className="bg-stone-50 border-b border-stone-200 text-xs font-semibold text-stone-500 uppercase tracking-wide">
-            <tr>
-              <th className="px-5 py-3 text-left">Vendeur</th>
-              <th className="px-5 py-3 text-left">Montant</th>
-              <th className="px-5 py-3 text-left">Méthode & Référence</th>
-              <th className="px-5 py-3 text-left">Date</th>
-              <th className="px-5 py-3 text-left">Statut</th>
-              <th className="px-5 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-stone-100">
-            {filtered.length === 0 ? (
+      {loading ? (
+        <Card className="p-12 text-center bg-white">Chargement des demandes...</Card>
+      ) : filtered.length === 0 ? (
+        <Card className="p-12 text-center bg-white">
+          <div className="w-12 h-12 bg-[#0B5D3B]/10 text-[#0B5D3B] rounded-full flex items-center justify-center mx-auto mb-3">
+            <Wallet className="w-6 h-6" />
+          </div>
+          <p className="font-heading font-bold text-[#1F1F1F]">Aucune demande trouvée</p>
+        </Card>
+      ) : (
+        <div className="bg-white rounded-2xl border border-[#1F1F1F]/10 overflow-hidden shadow-sapea-card">
+          <table className="w-full text-xs">
+            <thead className="bg-[#F8F6F1] text-[#1F1F1F]/60 uppercase tracking-wide">
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-stone-400 text-sm">
-                  Aucune demande trouvée.
-                </td>
+                <th className="px-4 py-3 text-left">Vendeur</th>
+                <th className="px-4 py-3 text-left">Montant</th>
+                <th className="px-4 py-3 text-left">Méthode</th>
+                <th className="px-4 py-3 text-left">Référence / Preuve</th>
+                <th className="px-4 py-3 text-left">Date</th>
+                <th className="px-4 py-3 text-left">Statut</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
-            ) : (
-              filtered.map((req) => (
-                <tr key={req.id} className="hover:bg-stone-50/60 transition">
-                  <td className="px-5 py-4">
-                    <p className="font-semibold text-stone-900">{req.seller_name}</p>
-                    <p className="text-xs text-stone-500">{req.seller_shop}</p>
+            </thead>
+            <tbody className="divide-y divide-[#1F1F1F]/5">
+              {filtered.map((r) => (
+                <tr key={r.id} className="hover:bg-[#F8F6F1]/60 transition">
+                  <td className="px-4 py-3">
+                    <div className="font-heading font-bold text-[#1F1F1F]">{r.seller_name || 'Vendeur'}</div>
+                    <div className="text-[#1F1F1F]/50">{r.payment_reference || '—'}</div>
                   </td>
-                  <td className="px-5 py-4">
-                    <span className="font-bold text-[#0B5D3B]">{formatFCFA(req.amount_xof)}</span>
+                  <td className="px-4 py-3">{formatFCFA(r.amount_xof)}</td>
+                  <td className="px-4 py-3">{r.payment_method}</td>
+                  <td className="px-4 py-3">
+                    {r.proof_url ? (
+                      <a href={r.proof_url} target="_blank" rel="noreferrer" className="text-[#0B5D3B] hover:underline">
+                        Voir preuve
+                      </a>
+                    ) : (
+                      '—'
+                    )}
                   </td>
-                  <td className="px-5 py-4">
-                    <p className="text-xs font-medium text-stone-700">
-                      {req.payment_method === 'wave' && '📱 Wave CI'}
-                      {req.payment_method === 'orange_money' && '🟠 Orange Money'}
-                      {req.payment_method === 'mtn_money' && '🟡 MTN Money'}
-                    </p>
-                    <p className="font-mono text-[11px] text-stone-400">{req.payment_reference}</p>
-                  </td>
-                  <td className="px-5 py-4 text-xs text-stone-500">
-                    {new Date(req.submitted_at).toLocaleString('fr-CI', {
-                      day: 'numeric',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </td>
-                  <td className="px-5 py-4">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                        req.status === 'approved'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : req.status === 'rejected'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
+                  <td className="px-4 py-3">{formatDateFR(r.created_at)}</td>
+                  <td className="px-4 py-3">
+                    <Badge
+                      variant={r.status === 'approved' ? 'green' : r.status === 'rejected' ? 'charcoal' : 'orange'}
+                      size="sm"
                     >
-                      {req.status === 'approved' && <CheckCircle2 className="w-3.5 h-3.5" />}
-                      {req.status === 'rejected' && <XCircle className="w-3.5 h-3.5" />}
-                      {req.status === 'pending_verification' && <Clock className="w-3.5 h-3.5" />}
-                      {req.status === 'approved' && 'Approuvé'}
-                      {req.status === 'rejected' && 'Refusé'}
-                      {req.status === 'pending_verification' && 'En vérification'}
-                    </span>
+                      {r.status === 'approved' ? 'Approuvée' : r.status === 'rejected' ? 'Refusée' : 'En vérification'}
+                    </Badge>
                   </td>
-                  <td className="px-5 py-4 text-right">
-                    {req.status === 'pending_verification' ? (
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleAction(req.id, 'approve')}
-                          className="px-3 py-1.5 bg-[#0B5D3B] hover:bg-[#08482E] text-white text-xs font-semibold rounded-lg transition flex items-center gap-1"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Valider
-                        </button>
-                        <button
-                          onClick={() => handleAction(req.id, 'reject')}
-                          className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg border border-red-200 transition flex items-center gap-1"
-                        >
-                          <XCircle className="w-3.5 h-3.5" /> Refuser
-                        </button>
+                  <td className="px-4 py-3">
+                    {r.status === 'pending_verification' ? (
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Button variant="primary" size="sm" onClick={() => setConfirm({ type: 'approve', request: r })}>
+                          <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Valider
+                        </Button>
+                        <Button variant="danger" size="sm" onClick={() => setConfirm({ type: 'reject', request: r })}>
+                          <XCircle className="w-3.5 h-3.5 mr-1" /> Refuser
+                        </Button>
                       </div>
                     ) : (
-                      <button className="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition">
-                        <Eye className="w-4 h-4" />
-                      </button>
+                      <span className="text-[#1F1F1F]/50">{r.rejection_reason || '—'}</span>
                     )}
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Portefeuilles vendeurs */}
+      <div>
+        <h2 className="text-xs font-heading font-bold uppercase tracking-wider text-[#0B5D3B] mb-3">
+          Portefeuilles vendeurs
+        </h2>
+        {wallets.length === 0 ? (
+          <Card className="p-8 text-center bg-white text-xs text-[#1F1F1F]/65">Aucun portefeuille trouvé.</Card>
+        ) : (
+          <div className="bg-white rounded-2xl border border-[#1F1F1F]/10 overflow-hidden shadow-sapea-card">
+            <table className="w-full text-xs">
+              <thead className="bg-[#F8F6F1] text-[#1F1F1F]/60 uppercase tracking-wide">
+                <tr>
+                  <th className="px-4 py-3 text-left">Vendeur</th>
+                  <th className="px-4 py-3 text-left">Disponible</th>
+                  <th className="px-4 py-3 text-left">Réservé</th>
+                  <th className="px-4 py-3 text-left">Total</th>
+                  <th className="px-4 py-3 text-left">Restreint</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1F1F1F]/5">
+                {wallets.map((w) => (
+                  <tr key={w.seller_id} className="hover:bg-[#F8F6F1]/60 transition">
+                    <td className="px-4 py-3">{w.shop_name || '—'}</td>
+                    <td className="px-4 py-3">{formatFCFA(w.available)}</td>
+                    <td className="px-4 py-3">{formatFCFA(w.reserved)}</td>
+                    <td className="px-4 py-3">{formatFCFA(w.total)}</td>
+                    <td className="px-4 py-3">{w.restricted ? <Badge variant="charcoal" size="sm">Oui</Badge> : 'Non'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
-      {/* Résumé financier */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {[
-          { label: 'Recharges approuvées', value: requests.filter((r) => r.status === 'approved').reduce((s, r) => s + r.amount_xof, 0), color: 'text-[#0B5D3B]' },
-          { label: 'En attente de validation', value: requests.filter((r) => r.status === 'pending_verification').reduce((s, r) => s + r.amount_xof, 0), color: 'text-amber-700' },
-          { label: 'Recharges refusées', value: requests.filter((r) => r.status === 'rejected').reduce((s, r) => s + r.amount_xof, 0), color: 'text-red-600' },
-          { label: 'Nombre total de demandes', value: null, count: requests.length, color: 'text-stone-900' },
-        ].map((stat, i) => (
-          <div key={i} className="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-            <p className="text-xs text-stone-500 mb-1">{stat.label}</p>
-            <p className={`text-lg font-extrabold font-serif ${stat.color}`}>
-              {stat.value !== null ? formatFCFA(stat.value) : stat.count}
-            </p>
-          </div>
-        ))}
-      </div>
+      {/* Modale de confirmation */}
+      {confirm && confirmCfg && (
+        <AdminConfirmModal
+          isOpen={true}
+          title={confirmCfg.title}
+          description={confirmCfg.description}
+          confirmLabel={confirmCfg.confirmLabel}
+          requireReason={confirmCfg.requireReason}
+          reasonPlaceholder="Précisez le motif administratif (obligatoire pour la traçabilité)..."
+          variant={confirmCfg.variant}
+          isSubmitting={submitting}
+          onCancel={() => setConfirm(null)}
+          onConfirm={handleConfirm}
+        />
+      )}
     </div>
   );
 };

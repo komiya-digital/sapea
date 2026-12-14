@@ -1,170 +1,322 @@
-import React, { useState } from 'react';
-import { CheckCircle, XCircle } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Package, CheckCircle, XCircle, Archive, Search } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { AdminConfirmModal } from '@/components/admin/AdminConfirmModal';
+import {
+  adminBackofficeService,
+  type AdminProductView,
+} from '@/services/adminBackofficeService';
 import { formatFCFA } from '@/lib/utils';
-import { adminService } from '@/services/adminService';
-import type { Product } from '@/types/models';
+
+type ProductFilter = 'all' | 'pending' | 'approved' | 'rejected' | 'draft' | 'archived';
+
+type ConfirmState =
+  | { type: 'approve'; product: AdminProductView }
+  | { type: 'reject'; product: AdminProductView }
+  | { type: 'archive'; product: AdminProductView }
+  | null;
+
+interface ProductConfirmConfig {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  requireReason: boolean;
+  variant: 'primary' | 'danger';
+}
+
+function buildProductConfirmConfig(confirm: NonNullable<ConfirmState>): ProductConfirmConfig {
+  switch (confirm.type) {
+    case 'approve':
+      return {
+        title: 'Approuver le produit',
+        description: `Le produit « ${confirm.product.product.name} » sera approuvé et publié sur la marketplace.`,
+        confirmLabel: 'Approuver',
+        requireReason: false,
+        variant: 'primary',
+      };
+    case 'reject':
+      return {
+        title: 'Rejeter le produit',
+        description: `Le produit « ${confirm.product.product.name} » sera rejeté. Un motif est obligatoire pour la traçabilité.`,
+        confirmLabel: 'Rejeter',
+        requireReason: true,
+        variant: 'danger',
+      };
+    case 'archive':
+      return {
+        title: 'Archiver le produit',
+        description: `Le produit « ${confirm.product.product.name} » sera archivé.`,
+        confirmLabel: 'Archiver',
+        requireReason: false,
+        variant: 'primary',
+      };
+  }
+}
+
+const FILTER_OPTIONS: { value: ProductFilter; label: string }[] = [
+  { value: 'all', label: 'Tous' },
+  { value: 'pending', label: 'En attente' },
+  { value: 'approved', label: 'Approuvés' },
+  { value: 'rejected', label: 'Rejetés' },
+  { value: 'draft', label: 'Brouillons' },
+  { value: 'archived', label: 'Archivés' },
+];
+
+function matchesFilter(p: AdminProductView, filter: ProductFilter): boolean {
+  switch (filter) {
+    case 'all':
+      return true;
+    case 'pending':
+      return p.product.status === 'pending_approval';
+    case 'approved':
+      return p.product.status === 'approved';
+    case 'rejected':
+      return p.product.status === 'rejected';
+    case 'draft':
+      return p.product.status === 'draft';
+    case 'archived':
+      return p.product.status === 'archived';
+  }
+}
 
 export const AdminProductsPage: React.FC = () => {
-  const [pendingProducts, setPendingProducts] = useState<Product[]>([
-    {
-      id: 'prod-mod-1',
-      seller_id: 'seller-1',
-      category_id: 'cat-2',
-      name: 'Robe Baoulé Moderne Soirée',
-      slug: 'robe-baoule-moderne',
-      description: 'Tissage traditionnel et coupe ajustée réalisée par les couturiers d’Adjamé.',
-      base_price_xof: 26000,
-      images: ['https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&auto=format&fit=crop&q=80'],
-      status: 'pending_approval',
-      gender: 'femme',
-      occasion: ['Soirée', 'Cérémonie'],
-      is_featured: false,
-      variants: [
-        { id: 'v-1', product_id: 'prod-mod-1', size: 'M', color: 'Bleu Baoulé', price_xof: 26000, stock_quantity: 4, is_active: true },
-        { id: 'v-2', product_id: 'prod-mod-1', size: 'L', color: 'Bleu Baoulé', price_xof: 26000, stock_quantity: 2, is_active: true },
-      ],
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-  ]);
+  const [products, setProducts] = useState<AdminProductView[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<ProductFilter>('all');
+  const [confirm, setConfirm] = useState<ConfirmState>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [actionMessage, setActionMessage] = useState('');
-  const [rejectReasonId, setRejectReasonId] = useState<string | null>(null);
-  const [reasonText, setReasonText] = useState('');
+  const load = useCallback(async () => {
+    setLoading(true);
+    const { products: data, error: err } = await adminBackofficeService.getProductsWithMeta();
+    if (err) {
+      setError(err.message);
+    } else {
+      setError(null);
+      setProducts(data || []);
+    }
+    setLoading(false);
+  }, []);
 
-  const handleApprove = async (productId: string) => {
-    await adminService.approveProduct(productId);
-    setPendingProducts((prev) => prev.filter((p) => p.id !== productId));
-    setActionMessage('Produit approuvé ! Il est désormais visible sur la marketplace.');
-    setTimeout(() => setActionMessage(''), 3000);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleConfirm = async (reason?: string) => {
+    if (!confirm) return;
+    setSubmitting(true);
+    const action = confirm.type === 'approve' ? 'approve' : confirm.type === 'reject' ? 'reject' : 'archive';
+    const result = await adminBackofficeService.setProductStatus(
+      confirm.product.product.id,
+      action,
+      reason
+    );
+    setSubmitting(false);
+    if (result.error) {
+      setError(result.error.message);
+      return;
+    }
+    setConfirm(null);
+    setFeedback(`Action enregistrée sur « ${confirm.product.product.name} ».`);
+    setTimeout(() => setFeedback(null), 3500);
+    await load();
   };
 
-  const handleReject = async (productId: string) => {
-    if (!reasonText.trim()) return;
-    await adminService.rejectProduct(productId, reasonText);
-    setPendingProducts((prev) => prev.filter((p) => p.id !== productId));
-    setRejectReasonId(null);
-    setReasonText('');
-    setActionMessage('Produit rejeté avec motif envoyé au vendeur.');
-    setTimeout(() => setActionMessage(''), 3000);
-  };
+  const filtered = products.filter((p) => {
+    const matchFilter = matchesFilter(p, filter);
+    const q = search.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      p.product.name.toLowerCase().includes(q) ||
+      (p.sellerName || '').toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+
+  const confirmCfg = confirm ? buildProductConfirmConfig(confirm) : null;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-heading font-extrabold text-slate-900">
-          Modération des Produits ({pendingProducts.length})
-        </h1>
-        <p className="text-xs text-slate-500 mt-1">
+        <h1 className="text-2xl font-heading font-extrabold text-[#1F1F1F]">Gestion des Produits & Modération</h1>
+        <p className="text-xs sm:text-sm text-[#1F1F1F]/65 mt-1">
           Chaque article doit respecter les standards de qualité visuelle et de conformité tarifaire SAPÉA.
         </p>
       </div>
 
-      {actionMessage && (
-        <div className="p-3 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-heading font-semibold border border-emerald-200">
-          {actionMessage}
+      {feedback && (
+        <div className="p-3 bg-[#0B5D3B]/10 border border-[#0B5D3B]/25 text-[#0B5D3B] rounded-xl text-xs font-heading font-semibold">
+          {feedback}
+        </div>
+      )}
+      {error && <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs">{error}</div>}
+
+      {/* Filtres */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="w-4 h-4 text-[#1F1F1F]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Rechercher par nom, vendeur..."
+            className="pl-9 pr-4 py-2 w-full rounded-xl border border-[#1F1F1F]/20 bg-white text-xs text-[#1F1F1F] focus:outline-none focus:ring-2 focus:ring-[#0B5D3B]"
+          />
+        </div>
+        <div className="flex items-center gap-1.5 bg-[#F8F6F1] p-1 rounded-xl border border-[#1F1F1F]/10 text-xs font-heading font-semibold">
+          {FILTER_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setFilter(opt.value)}
+              className={`px-3 py-1.5 rounded-lg transition ${
+                filter === opt.value
+                  ? 'bg-[#0B5D3B] text-white shadow-sm'
+                  : 'text-[#1F1F1F]/70 hover:bg-[#1F1F1F]/5'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <Card className="p-12 text-center bg-white">Chargement des produits...</Card>
+      ) : filtered.length === 0 ? (
+        <Card className="p-12 text-center bg-white">
+          <div className="w-12 h-12 bg-[#0B5D3B]/10 text-[#0B5D3B] rounded-full flex items-center justify-center mx-auto mb-3">
+            <Package className="w-6 h-6" />
+          </div>
+          <p className="font-heading font-bold text-[#1F1F1F]">Aucun produit trouvé</p>
+          <p className="text-xs text-[#1F1F1F]/65 mt-1">Aucun produit ne correspond aux filtres actuels.</p>
+        </Card>
+      ) : (
+        <div className="bg-white rounded-2xl border border-[#1F1F1F]/10 overflow-hidden shadow-sapea-card">
+          <table className="w-full text-xs">
+            <thead className="bg-[#F8F6F1] text-[#1F1F1F]/60 uppercase tracking-wide">
+              <tr>
+                <th className="px-4 py-3 text-left">Produit</th>
+                <th className="px-4 py-3 text-left">Catégorie</th>
+                <th className="px-4 py-3 text-left">Vendeur</th>
+                <th className="px-4 py-3 text-left">Prix</th>
+                <th className="px-4 py-3 text-left">Variantes</th>
+                <th className="px-4 py-3 text-left">Statut</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1F1F1F]/5">
+              {filtered.map((p) => {
+                const st = p.product.status;
+                return (
+                  <tr key={p.product.id} className="hover:bg-[#F8F6F1]/60 transition">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {p.product.images[0] ? (
+                          <img
+                            src={p.product.images[0]}
+                            alt={p.product.name}
+                            className="w-10 h-12 object-cover rounded-lg bg-[#F8F6F1]"
+                          />
+                        ) : (
+                          <div className="w-10 h-12 rounded-lg bg-[#F8F6F1] flex items-center justify-center">
+                            <Package className="w-4 h-4 text-[#1F1F1F]/40" />
+                          </div>
+                        )}
+                        <div>
+                          <div className="font-heading font-bold text-[#1F1F1F]">{p.product.name}</div>
+                          <div className="text-[#1F1F1F]/50">{p.product.slug}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div>{p.categoryName || 'Non classé'}</div>
+                      {p.sellerName && <div className="text-[#1F1F1F]/50 text-[11px]">{p.sellerName}</div>}
+                    </td>
+                    <td className="px-4 py-3">{p.sellerName || '—'}</td>
+                    <td className="px-4 py-3">{formatFCFA(p.product.base_price_xof)}</td>
+                    <td className="px-4 py-3">{p.variantCount}</td>
+                    <td className="px-4 py-3">
+                      <Badge
+                        variant={
+                          st === 'rejected'
+                            ? 'charcoal'
+                            : st === 'pending_approval'
+                              ? 'orange'
+                              : st === 'archived'
+                                ? 'outline'
+                                : 'green'
+                        }
+                        size="sm"
+                      >
+                        {st === 'pending_approval'
+                          ? 'En attente'
+                          : st === 'approved'
+                            ? 'Approuvé'
+                            : st === 'rejected'
+                              ? 'Rejeté'
+                              : st === 'draft'
+                                ? 'Brouillon'
+                                : 'Archivé'}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {st === 'pending_approval' && (
+                          <>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={() => setConfirm({ type: 'approve', product: p })}
+                            >
+                              <CheckCircle className="w-3.5 h-3.5 mr-1" /> Approuver
+                            </Button>
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              onClick={() => setConfirm({ type: 'reject', product: p })}
+                            >
+                              <XCircle className="w-3.5 h-3.5 mr-1" /> Rejeter
+                            </Button>
+                          </>
+                        )}
+                        {st === 'approved' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setConfirm({ type: 'archive', product: p })}
+                          >
+                            <Archive className="w-3.5 h-3.5 mr-1" /> Archiver
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 
-      {pendingProducts.length === 0 ? (
-        <Card className="p-12 text-center bg-white">
-          <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-3">
-            <CheckCircle className="w-6 h-6" />
-          </div>
-          <p className="font-heading font-bold text-slate-900">File de modération vide</p>
-          <p className="text-xs text-slate-500 mt-1">Tous les articles soumis ont été examinés.</p>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {pendingProducts.map((p) => (
-            <Card key={p.id} className="p-5 bg-white border border-slate-200 shadow-sm space-y-4">
-              <div className="flex gap-4">
-                <img
-                  src={p.images[0] || '/logo.svg'}
-                  alt={p.name}
-                  className="w-24 h-32 object-cover rounded-lg bg-slate-100 flex-shrink-0"
-                />
-                <div className="space-y-1.5 flex-1 min-w-0">
-                  <Badge variant="orange" size="sm">À modérer</Badge>
-                  <h3 className="font-heading font-bold text-sm text-slate-900 line-clamp-2">
-                    {p.name}
-                  </h3>
-                  <p className="text-xs text-slate-500 line-clamp-2">
-                    {p.description}
-                  </p>
-                  <p className="text-sm font-heading font-bold text-emerald-700">
-                    {formatFCFA(p.base_price_xof)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Variants summary */}
-              <div className="p-3 bg-slate-50 rounded-lg text-xs space-y-1">
-                <span className="font-semibold text-slate-700 block">Variantes déclarées :</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {p.variants?.map((v) => (
-                    <span key={v.id} className="bg-white border border-slate-200 px-2 py-0.5 rounded text-[11px]">
-                      Taille <strong>{v.size}</strong> ({v.stock_quantity} ex.)
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex gap-2 pt-2 border-t border-slate-100">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => handleApprove(p.id)}
-                  className="flex-1 text-xs"
-                >
-                  <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                  Approuver & Publier
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setRejectReasonId(p.id)}
-                  className="text-xs text-red-600 hover:bg-red-50"
-                >
-                  <XCircle className="w-3.5 h-3.5 mr-1" />
-                  Rejeter
-                </Button>
-              </div>
-
-              {/* Reject reason input */}
-              {rejectReasonId === p.id && (
-                <div className="p-3 bg-red-50 rounded-lg border border-red-200 space-y-2 text-xs">
-                  <label className="font-bold text-red-900 block">Motif du refus :</label>
-                  <input
-                    type="text"
-                    placeholder="Ex : Photos floues ou description insuffisante..."
-                    value={reasonText}
-                    onChange={(e) => setReasonText(e.target.value)}
-                    className="w-full p-2 rounded border border-red-300 text-xs bg-white"
-                  />
-                  <div className="flex justify-end gap-2">
-                    <button
-                      onClick={() => setRejectReasonId(null)}
-                      className="px-2 py-1 text-slate-600 hover:underline"
-                    >
-                      Annuler
-                    </button>
-                    <button
-                      onClick={() => handleReject(p.id)}
-                      className="px-3 py-1 bg-red-600 text-white rounded font-bold hover:bg-red-700"
-                    >
-                      Confirmer le refus
-                    </button>
-                  </div>
-                </div>
-              )}
-            </Card>
-          ))}
-        </div>
+      {/* Modale de confirmation */}
+      {confirm && confirmCfg && (
+        <AdminConfirmModal
+          isOpen={true}
+          title={confirmCfg.title}
+          description={confirmCfg.description}
+          confirmLabel={confirmCfg.confirmLabel}
+          requireReason={confirmCfg.requireReason}
+          reasonPlaceholder="Précisez le motif administratif (obligatoire pour la traçabilité)..."
+          variant={confirmCfg.variant}
+          isSubmitting={submitting}
+          onCancel={() => setConfirm(null)}
+          onConfirm={handleConfirm}
+        />
       )}
     </div>
   );

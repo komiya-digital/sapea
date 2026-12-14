@@ -1,101 +1,140 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, PhoneCall, Mail, MapPin } from 'lucide-react';
-import { APP_CONFIG, ABIDJAN_COMMUNES } from '@/lib/constants';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-sapea-charcoal text-white mt-16 pt-12 pb-24 md:pb-12 border-t-4 border-sapea-green-primary">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-white/10">
-          {/* Brand & Slogan */}
-          <div className="space-y-4">
-            <img src="/logo.svg" alt="SAPÉA" className="h-10 w-auto brightness-0 invert" />
-            <p className="text-sapea-cream-dim text-sm italic">
-              « {APP_CONFIG.tagline} »
+    <footer className="w-full bg-surface-container-low text-on-surface mt-space-xl pt-space-xl pb-24 md:pb-space-lg">
+      <div className="max-w-7xl mx-auto px-margin-mobile sm:px-margin">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-space-lg mb-space-xl">
+          {/* Colonne 1 : Brand */}
+          <div className="flex flex-col gap-space-sm">
+            <div className="flex items-center gap-space-xs">
+              <span className="font-headline-md text-headline-md text-primary font-bold">SAPÉA</span>
+            </div>
+            <p className="font-body-md text-body-md text-on-surface-variant">
+              La marketplace officielle de mode familiale en Côte d&apos;Ivoire. Le meilleur de Treichville, Cocody, Adjamé et de nos créateurs locaux avec conseil personnalisé par styliste IA.
             </p>
-            <p className="text-xs text-sapea-cream-dim leading-relaxed">
-              La première marketplace ivoirienne combinant la mode de créateurs et des grands marchés locaux avec un styliste personnel propulsé par l'IA.
-            </p>
-            {/* Wave / Mobile Money badges */}
-            <div className="pt-2">
-              <span className="text-[11px] font-heading text-sapea-orange block mb-1">Règlements sécurisés directs :</span>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="bg-sapea-wave-bg text-sapea-wave-blue text-[10px] font-bold px-2 py-0.5 rounded">Wave</span>
-                <span className="bg-orange-500/20 text-orange-400 text-[10px] font-bold px-2 py-0.5 rounded">Orange Money</span>
-                <span className="bg-yellow-500/20 text-yellow-400 text-[10px] font-bold px-2 py-0.5 rounded">MTN Moov</span>
-                <span className="bg-white/10 text-white text-[10px] font-bold px-2 py-0.5 rounded">Cash à livraison</span>
-              </div>
+            <div className="flex items-center gap-space-xs pt-space-xs flex-wrap">
+              <span className="font-label-sm text-label-sm bg-primary-container text-on-primary-container px-space-sm py-1 rounded-full">
+                Paiement sécurisé Wave
+              </span>
+              <span className="font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant px-space-sm py-1 rounded-full">
+                Orange Money
+              </span>
             </div>
           </div>
 
-          {/* Navigation Rapide */}
-          <div>
-            <h4 className="font-heading font-semibold text-sm tracking-wider uppercase text-sapea-green-light mb-3">
-              Marketplace
-            </h4>
-            <ul className="space-y-2 text-xs text-sapea-cream-dim">
-              <li><Link to="/catalogue?gender=femme" className="hover:text-white transition-colors">Mode Femme</Link></li>
-              <li><Link to="/catalogue?gender=homme" className="hover:text-white transition-colors">Mode Homme</Link></li>
-              <li><Link to="/catalogue?gender=enfant" className="hover:text-white transition-colors">Enfants & Bébés</Link></li>
-              <li><Link to="/catalogue?category=createurs" className="hover:text-white transition-colors">Créateurs Ivoiriens</Link></li>
-              <li><Link to="/boutiques" className="hover:text-white transition-colors">Boutiques d'Abidjan</Link></li>
-              <li><Link to="/styliste-ia" className="hover:text-sapea-teal transition-colors flex items-center gap-1 text-sapea-teal">Styliste IA ATELYA ★</Link></li>
-            </ul>
-          </div>
-
-          {/* Espace Marchand & Confiance */}
-          <div>
-            <h4 className="font-heading font-semibold text-sm tracking-wider uppercase text-sapea-orange mb-3">
-              Vendeurs & Partenaires
-            </h4>
-            <ul className="space-y-2 text-xs text-sapea-cream-dim">
-              <li><Link to="/vendeur/inscription" className="hover:text-white transition-colors">Ouvrir ma boutique</Link></li>
-              <li><Link to="/vendeur/dashboard" className="hover:text-white transition-colors">Espace Commerçant</Link></li>
-              <li><span className="text-sapea-cream-dim/70">Commission transparente : 12%</span></li>
-              <li><span className="text-sapea-cream-dim/70">Paiement direct sans intermédiaire</span></li>
-              <li className="pt-2 flex items-center gap-1.5 text-xs text-sapea-green-light">
-                <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-                <span>Marchands 100% vérifiés KYC</span>
+          {/* Colonne 2 : Collections & Rayons */}
+          <div className="flex flex-col gap-space-sm">
+            <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
+              Collections &amp; Rayons
+            </span>
+            <ul className="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface-variant">
+              <li>
+                <Link to="/catalogue?gender=femme" className="hover:text-primary transition-colors">
+                  Mode Femme &amp; Robes Wax
+                </Link>
+              </li>
+              <li>
+                <Link to="/catalogue?gender=homme" className="hover:text-primary transition-colors">
+                  Chemises &amp; Costumes Homme
+                </Link>
+              </li>
+              <li>
+                <Link to="/catalogue?gender=famille" className="hover:text-primary transition-colors">
+                  Ensemble &amp; Mode Enfants
+                </Link>
+              </li>
+              <li>
+                <Link to="/boutiques" className="hover:text-primary transition-colors">
+                  Boutiques d&apos;Adjamé &amp; Treichville
+                </Link>
+              </li>
+              <li>
+                <Link to="/styliste-ia" className="hover:text-primary transition-colors">
+                  Consultation Styliste IA
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Zones de Livraison & Contact */}
-          <div>
-            <h4 className="font-heading font-semibold text-sm tracking-wider uppercase text-white mb-3">
-              Livraison à Abidjan
-            </h4>
-            <div className="flex flex-wrap gap-1 mb-4 text-[11px] text-sapea-cream-dim">
-              {ABIDJAN_COMMUNES.slice(0, 6).map((c) => (
-                <span key={c} className="bg-white/5 px-2 py-0.5 rounded">{c}</span>
-              ))}
-              <span className="text-sapea-orange text-[10px] self-center">+ autres communes</span>
+          {/* Colonne 3 : Espace Vendeurs */}
+          <div className="flex flex-col gap-space-sm">
+            <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
+              Espace Vendeurs
+            </span>
+            <p className="font-body-sm text-body-sm text-on-surface-variant">
+              Rejoignez plus de 450 créateurs ivoiriens. Commission claire à 12%, versement direct par Wave et validation sous 24h.
+            </p>
+            <Link
+              to="/vendeur/inscription"
+              className="inline-flex items-center justify-center font-label-md text-label-md bg-primary text-on-primary px-space-md py-space-sm rounded-lg hover:bg-primary-container transition-colors"
+            >
+              Ouvrir ma boutique SAPÉA
+            </Link>
+            <span className="font-body-sm text-body-sm text-on-surface-variant">
+              Accompagnement photos &amp; catalogue inclus
+            </span>
+          </div>
+
+          {/* Colonne 4 : Service Client & Contact */}
+          <div className="flex flex-col gap-space-sm">
+            <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
+              Service Client &amp; Contact
+            </span>
+            <div className="flex items-center gap-space-xs text-on-surface-variant font-body-md text-body-md">
+              <span className="material-symbols-outlined text-[18px] text-primary">call</span>
+              <span>+225 07 00 00 00 00</span>
             </div>
-            <div className="space-y-1.5 text-xs text-sapea-cream-dim">
-              <div className="flex items-center gap-2">
-                <PhoneCall className="w-3.5 h-3.5 text-sapea-green-light" />
-                <span>{APP_CONFIG.supportPhone}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-sapea-orange" />
-                <span>{APP_CONFIG.supportEmail}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-sapea-teal" />
-                <span>Abidjan, Côte d'Ivoire</span>
-              </div>
+            <div className="flex items-center gap-space-xs text-on-surface-variant font-body-md text-body-md">
+              <span className="material-symbols-outlined text-[18px] text-primary">mail</span>
+              <span>support@sapea.ci</span>
+            </div>
+            <div className="flex items-center gap-space-xs text-on-surface-variant font-body-md text-body-md">
+              <span className="material-symbols-outlined text-[18px] text-primary">location_on</span>
+              <span>Abidjan, Côte d&apos;Ivoire</span>
+            </div>
+            <div className="flex items-center gap-space-sm pt-space-xs">
+              <a
+                href="#share"
+                onClick={(e) => e.preventDefault()}
+                className="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">share</span>
+              </a>
+              <a
+                href="#forum"
+                onClick={(e) => e.preventDefault()}
+                className="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">forum</span>
+              </a>
+              <a
+                href="#campaign"
+                onClick={(e) => e.preventDefault()}
+                className="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">campaign</span>
+              </a>
             </div>
           </div>
         </div>
 
-        {/* Bottom copyright */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-sapea-cream-dim/60 gap-3">
-          <p>© {new Date().getFullYear()} SAPÉA Marketplace. Tous droits réservés.</p>
-          <div className="flex gap-4">
-            <Link to="/conditions" className="hover:underline">Conditions d'Utilisation</Link>
-            <Link to="/confidentialite" className="hover:underline">Politique de Confidentialité</Link>
-            <Link to="/mentions-legales" className="hover:underline">Mentions Légales</Link>
+        {/* Bottom Copyright */}
+        <div className="pt-space-md border-t border-outline-variant/20 flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+          <p>
+            © 2025 SAPÉA Marketplace. Tous droits réservés. Conçu avec fierté pour les familles d&apos;Abidjan et de Côte d&apos;Ivoire.
+          </p>
+          <div className="flex items-center gap-space-md">
+            <Link to="/conditions" className="hover:text-primary transition-colors">
+              Conditions Générales
+            </Link>
+            <Link to="/confidentialite" className="hover:text-primary transition-colors">
+              Protection des données
+            </Link>
+            <Link to="/mentions-legales" className="hover:text-primary transition-colors">
+              Mentions Légales
+            </Link>
           </div>
         </div>
       </div>

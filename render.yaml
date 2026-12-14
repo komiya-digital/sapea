@@ -1,0 +1,27 @@
+# Blueprint Render — SAPÉA (site statique Vite déployé depuis GitHub)
+# Création : Dashboard Render → New → Blueprint → sélectionner le dépôt GitHub
+# de SAPÉA. Render lit ce fichier, crée le service et déploie à chaque push.
+#
+# Variables à renseigner lors de la création (sync: false) :
+#   VITE_SUPABASE_ANON_KEY = clé publishable du projet Supabase SAPÉA
+#     (Supabase → Settings → API Keys → sb_publishable_…)
+# Ne jamais mettre la clé secrète (sb_secret_…) dans Render : le frontend
+# n'utilise que la clé publishable.
+services:
+  - type: web
+    name: sapea
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    # SPA React Router : toute route inconnue sert index.html
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: VITE_SUPABASE_URL
+        value: https://slrrudkoeuxdrqsckvlw.supabase.co
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false

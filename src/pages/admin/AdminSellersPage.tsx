@@ -1,184 +1,341 @@
-import React, { useState } from 'react';
-import { Store, CheckCircle, XCircle, FileText, Phone, MapPin } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Store, CheckCircle, XCircle, PauseCircle, PlayCircle, Search } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { adminService } from '@/services/adminService';
-import type { Seller } from '@/types/models';
+import { Button } from '@/components/ui/Button';
+import { AdminConfirmModal } from '@/components/admin/AdminConfirmModal';
+import { adminBackofficeService, type AdminSellerView } from '@/services/adminBackofficeService';
+import { formatFCFA, formatDateFR } from '@/lib/utils';
+
+type SellerFilter = 'all' | 'pending' | 'verified' | 'rejected' | 'suspended' | 'inactive';
+
+type ConfirmState =
+  | { type: 'approve'; seller: AdminSellerView }
+  | { type: 'reject'; seller: AdminSellerView }
+  | { type: 'suspend'; seller: AdminSellerView }
+  | { type: 'reactivate'; seller: AdminSellerView }
+  | null;
+
+interface SellerConfirmConfig {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  requireReason: boolean;
+  variant: 'primary' | 'danger';
+}
+
+function buildSellerConfirmConfig(confirm: NonNullable<ConfirmState>): SellerConfirmConfig {
+  switch (confirm.type) {
+    case 'approve':
+      return {
+        title: 'Approuver la boutique',
+        description: `La boutique « ${confirm.seller.seller.shop_name} » sera active et pourra commercialiser ses produits.`,
+        confirmLabel: 'Approuver',
+        requireReason: false,
+        variant: 'primary',
+      };
+    case 'reject':
+      return {
+        title: 'Refuser la candidature',
+        description: `La boutique « ${confirm.seller.seller.shop_name} » sera rejetée. Un motif est obligatoire pour la traçabilité.`,
+        confirmLabel: 'Refuser',
+        requireReason: true,
+        variant: 'danger',
+      };
+    case 'suspend':
+      return {
+        title: 'Suspendre la boutique',
+        description: `La boutique « ${confirm.seller.seller.shop_name} » sera suspendue : elle ne recevra plus de nouvelles commandes et ses produits seront masqués du catalogue public.`,
+        confirmLabel: 'Suspendre',
+        requireReason: false,
+        variant: 'primary',
+      };
+    case 'reactivate':
+      return {
+        title: 'Réactiver la boutique',
+        description: `La boutique « ${confirm.seller.seller.shop_name} » sera réactivée.`,
+        confirmLabel: 'Réactiver',
+        requireReason: false,
+        variant: 'primary',
+      };
+  }
+}
+
+const SELLER_STATUS_LABELS: Record<string, string> = {
+  'pending_approval': 'En attente',
+  'active': 'Vérifié',
+  'suspended': 'Suspendu',
+  'rejected': 'Refusé',
+};
+
+const FILTER_OPTIONS: { value: SellerFilter; label: string }[] = [
+  { value: 'all', label: 'Tous' },
+  { value: 'pending', label: 'En attente' },
+  { value: 'verified', label: 'Vérifiés' },
+  { value: 'rejected', label: 'Refusés' },
+  { value: 'suspended', label: 'Suspendus' },
+  { value: 'inactive', label: 'Inactifs' },
+];
+
+function matchesFilter(s: AdminSellerView, filter: SellerFilter): boolean {
+  switch (filter) {
+    case 'all':
+      return true;
+    case 'pending':
+      return s.seller.status === 'pending_approval';
+    case 'verified':
+      return s.seller.status === 'active' && s.seller.is_active;
+    case 'rejected':
+      return s.seller.status === 'rejected';
+    case 'suspended':
+      return s.seller.status === 'suspended';
+    case 'inactive':
+      return !s.seller.is_active;
+  }
+}
 
 export const AdminSellersPage: React.FC = () => {
-  const [pendingSellers, setPendingSellers] = useState<Seller[]>([
-    {
-      id: 'seller-1',
-      user_id: 'user-1',
-      shop_name: 'Boutique Wax Ivoire Élégance',
-      shop_slug: 'wax-ivoire-elegance',
-      description: 'Atelier de création de tenues traditionnelles modernisées.',
-      commune: 'Adjamé',
-      phone_business: '+225 07 48 00 11 22',
-      id_card_url: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=600&auto=format&fit=crop&q=80',
-      status: 'pending_approval',
-      is_active: false,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 'seller-2',
-      user_id: 'user-2',
-      shop_name: 'Le Dandy Abidjanais',
-      shop_slug: 'le-dandy-abidjanais',
-      description: 'Prêt-à-porter masculin et chemises en lin.',
-      commune: 'Treichville',
-      phone_business: '+225 05 12 34 56 78',
-      id_card_url: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=600&auto=format&fit=crop&q=80',
-      status: 'pending_approval',
-      is_active: false,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-  ]);
+  const [sellers, setSellers] = useState<AdminSellerView[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<SellerFilter>('all');
+  const [confirm, setConfirm] = useState<ConfirmState>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [rejectModalId, setRejectModalId] = useState<string | null>(null);
-  const [rejectReason, setRejectReason] = useState('');
-  const [actionMessage, setActionMessage] = useState('');
+  const load = useCallback(async () => {
+    setLoading(true);
+    const { sellers: data, error: err } = await adminBackofficeService.getSellersWithStats();
+    if (err) {
+      setError(err.message);
+    } else {
+      setError(null);
+      setSellers(data || []);
+    }
+    setLoading(false);
+  }, []);
 
-  const handleApprove = async (sellerId: string) => {
-    await adminService.approveSeller(sellerId);
-    setPendingSellers((prev) => prev.filter((s) => s.id !== sellerId));
-    setActionMessage('Boutique marchand approuvée avec succès ! Elle est désormais active.');
-    setTimeout(() => setActionMessage(''), 3000);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleConfirm = async (reason?: string) => {
+    if (!confirm) return;
+    setSubmitting(true);
+    const action =
+      confirm.type === 'approve'
+        ? 'approve'
+        : confirm.type === 'reject'
+          ? 'reject'
+          : confirm.type === 'suspend'
+            ? 'suspend'
+            : 'reactivate';
+    const result = await adminBackofficeService.setSellerStatus(confirm.seller.seller.id, action, reason);
+    setSubmitting(false);
+    if (result.error) {
+      setError(result.error.message);
+      return;
+    }
+    setConfirm(null);
+    setFeedback(`Action enregistrée sur « ${confirm.seller.seller.shop_name} ».`);
+    setTimeout(() => setFeedback(null), 3500);
+    await load();
   };
 
-  const handleReject = async (sellerId: string) => {
-    if (!rejectReason.trim()) return;
-    await adminService.rejectSeller(sellerId, rejectReason);
-    setPendingSellers((prev) => prev.filter((s) => s.id !== sellerId));
-    setRejectModalId(null);
-    setRejectReason('');
-    setActionMessage('Boutique rejetée avec motif notifié au vendeur.');
-    setTimeout(() => setActionMessage(''), 3000);
-  };
+  const filtered = sellers.filter((s) => {
+    const matchFilter = matchesFilter(s, filter);
+    const q = search.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      s.seller.shop_name.toLowerCase().includes(q) ||
+      (s.userName || '').toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+
+  const confirmCfg = confirm ? buildSellerConfirmConfig(confirm) : null;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-heading font-extrabold text-slate-900">
-          Validation des Vendeurs & KYC ({pendingSellers.length})
-        </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          Vérifiez les pièces d'identité et coordonnées professionnelles avant d'autoriser la mise en ligne.
+        <h1 className="text-2xl font-heading font-extrabold text-[#1F1F1F]">Gestion des Vendeurs</h1>
+        <p className="text-xs sm:text-sm text-[#1F1F1F]/65 mt-1">
+          Validation manuelle des candidatures, suspension et suivi des boutiques SAPÉA.
         </p>
       </div>
 
-      {actionMessage && (
-        <div className="p-3 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-heading font-semibold border border-emerald-200">
-          {actionMessage}
+      {feedback && (
+        <div className="p-3 bg-[#0B5D3B]/10 border border-[#0B5D3B]/25 text-[#0B5D3B] rounded-xl text-xs font-heading font-semibold">
+          {feedback}
+        </div>
+      )}
+      {error && <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs">{error}</div>}
+
+      {/* Filtres */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="w-4 h-4 text-[#1F1F1F]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Rechercher par boutique ou responsable..."
+            className="pl-9 pr-4 py-2 w-full rounded-xl border border-[#1F1F1F]/20 bg-white text-xs text-[#1F1F1F] focus:outline-none focus:ring-2 focus:ring-[#0B5D3B]"
+          />
+        </div>
+        <div className="flex items-center gap-1.5 bg-[#F8F6F1] p-1 rounded-xl border border-[#1F1F1F]/10 text-xs font-heading font-semibold">
+          {FILTER_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setFilter(opt.value)}
+              className={`px-3 py-1.5 rounded-lg transition ${
+                filter === opt.value
+                  ? 'bg-[#0B5D3B] text-white shadow-sm'
+                  : 'text-[#1F1F1F]/70 hover:bg-[#1F1F1F]/5'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <Card className="p-12 text-center bg-white">Chargement des vendeurs...</Card>
+      ) : filtered.length === 0 ? (
+        <Card className="p-12 text-center bg-white">
+          <div className="w-12 h-12 bg-[#0B5D3B]/10 text-[#0B5D3B] rounded-full flex items-center justify-center mx-auto mb-3">
+            <Store className="w-6 h-6" />
+          </div>
+          <p className="font-heading font-bold text-[#1F1F1F]">Aucun vendeur trouvé</p>
+          <p className="text-xs text-[#1F1F1F]/65 mt-1">Aucun vendeur ne correspond aux filtres actuels.</p>
+        </Card>
+      ) : (
+        <div className="bg-white rounded-2xl border border-[#1F1F1F]/10 overflow-hidden shadow-sapea-card">
+          <table className="w-full text-xs">
+            <thead className="bg-[#F8F6F1] text-[#1F1F1F]/60 uppercase tracking-wide">
+              <tr>
+                <th className="px-4 py-3 text-left">Boutique</th>
+                <th className="px-4 py-3 text-left">Responsable</th>
+                <th className="px-4 py-3 text-left">Téléphone</th>
+                <th className="px-4 py-3 text-left">Ville</th>
+                <th className="px-4 py-3 text-left">Inscriptions</th>
+                <th className="px-4 py-3 text-left">Produits</th>
+                <th className="px-4 py-3 text-left">Commandes</th>
+                <th className="px-4 py-3 text-left">Valeur des ventes</th>
+                <th className="px-4 py-3 text-left">Statut</th>
+                <th className="px-4 py-3 text-left">Solde</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1F1F1F]/5">
+              {filtered.map((s) => {
+                const st = s.seller.status;
+                const statusLabel = SELLER_STATUS_LABELS[st] || st;
+                return (
+                  <tr key={s.seller.id} className="hover:bg-[#F8F6F1]/60 transition">
+                    <td className="px-4 py-3">
+                      <Link to={`/admin/vendeurs/${s.seller.id}`} className="font-heading font-bold text-[#0B5D3B] hover:underline">{s.seller.shop_name}</Link>
+                      <div className="text-[#1F1F1F]/50">{s.seller.shop_slug}</div>
+                    </td>
+                    <td className="px-4 py-3">{s.userName || '—'}</td>
+                    <td className="px-4 py-3">{s.seller.phone_business}</td>
+                    <td className="px-4 py-3">{s.seller.commune}</td>
+                    <td className="px-4 py-3">{formatDateFR(s.seller.created_at)}</td>
+                    <td className="px-4 py-3">{s.productCount}</td>
+                    <td className="px-4 py-3">{s.orderCount}</td>
+                    <td className="px-4 py-3">{formatFCFA(s.salesValueXOF)}</td>
+                    <td className="px-4 py-3">
+                      <Badge
+                        variant={st === 'rejected' ? 'charcoal' : st === 'suspended' ? 'outline' : 'green'}
+                        size="sm"
+                      >
+                        {statusLabel}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3">
+                      {s.wallet ? (
+                        <div className="text-[#1F1F1F]">
+                          {formatFCFA(s.wallet.total)}
+                          {s.wallet.restricted && <span className="text-amber-600"> (restreint)</span>}
+                        </div>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {st === 'pending_approval' && (
+                          <>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={() => setConfirm({ type: 'approve', seller: s })}
+                            >
+                              <CheckCircle className="w-3.5 h-3.5 mr-1" /> Valider
+                            </Button>
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              onClick={() => setConfirm({ type: 'reject', seller: s })}
+                            >
+                              <XCircle className="w-3.5 h-3.5 mr-1" /> Refuser
+                            </Button>
+                          </>
+                        )}
+                        {st === 'active' && s.seller.is_active && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setConfirm({ type: 'suspend', seller: s })}
+                          >
+                            <PauseCircle className="w-3.5 h-3.5 mr-1" /> Suspendre
+                          </Button>
+                        )}
+                        {st === 'suspended' && (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => setConfirm({ type: 'reactivate', seller: s })}
+                          >
+                            <PlayCircle className="w-3.5 h-3.5 mr-1" /> Réactiver
+                          </Button>
+                        )}
+                        {st === 'rejected' && (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => setConfirm({ type: 'reactivate', seller: s })}
+                          >
+                            <PlayCircle className="w-3.5 h-3.5 mr-1" /> Réactiver
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 
-      {pendingSellers.length === 0 ? (
-        <Card className="p-12 text-center bg-white">
-          <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-3">
-            <CheckCircle className="w-6 h-6" />
-          </div>
-          <p className="font-heading font-bold text-slate-900">Aucun dossier vendeur en attente</p>
-          <p className="text-xs text-slate-500 mt-1">Tous les commerçants inscrits ont été vérifiés.</p>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {pendingSellers.map((seller) => (
-            <Card key={seller.id} className="p-5 bg-white border border-slate-200 shadow-sm space-y-4">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 bg-amber-100 text-amber-800 rounded-lg">
-                    <Store className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-heading font-bold text-sm text-slate-900">
-                      {seller.shop_name}
-                    </h3>
-                    <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                      <MapPin className="w-3 h-3 text-emerald-600" />
-                      Commune : <strong>{seller.commune}</strong>
-                    </p>
-                  </div>
-                </div>
-                <Badge variant="orange" size="sm">KYC en attente</Badge>
-              </div>
-
-              <div className="space-y-2 text-xs bg-slate-50 p-3 rounded-lg border border-slate-100">
-                <div className="flex items-center gap-2 text-slate-700">
-                  <Phone className="w-3.5 h-3.5 text-amber-600" />
-                  <span>WhatsApp Pro : <strong>{seller.phone_business}</strong></span>
-                </div>
-                {seller.description && (
-                  <p className="text-slate-600 italic">« {seller.description} »</p>
-                )}
-                <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Pièce d'identité (CNI / Passeport) :</span>
-                  <a
-                    href={seller.id_card_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-emerald-700 font-semibold hover:underline flex items-center gap-1"
-                  >
-                    <FileText className="w-3.5 h-3.5" /> Voir le document
-                  </a>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-2 pt-2">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => handleApprove(seller.id)}
-                  className="flex-1 text-xs"
-                >
-                  <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                  Valider la boutique
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setRejectModalId(seller.id)}
-                  className="text-xs text-red-600 hover:bg-red-50"
-                >
-                  <XCircle className="w-3.5 h-3.5 mr-1" />
-                  Rejeter
-                </Button>
-              </div>
-
-              {/* Reject Reason Modal inside card */}
-              {rejectModalId === seller.id && (
-                <div className="p-3 bg-red-50 rounded-lg border border-red-200 space-y-2 text-xs">
-                  <label className="font-bold text-red-900 block">Motif du refus KYC :</label>
-                  <input
-                    type="text"
-                    placeholder="Ex : Document CNI illisible ou expiré..."
-                    value={rejectReason}
-                    onChange={(e) => setRejectReason(e.target.value)}
-                    className="w-full p-2 rounded border border-red-300 text-xs bg-white"
-                  />
-                  <div className="flex justify-end gap-2">
-                    <button
-                      onClick={() => setRejectModalId(null)}
-                      className="px-2 py-1 text-slate-600 hover:underline"
-                    >
-                      Annuler
-                    </button>
-                    <button
-                      onClick={() => handleReject(seller.id)}
-                      className="px-3 py-1 bg-red-600 text-white rounded font-bold hover:bg-red-700"
-                    >
-                      Confirmer le refus
-                    </button>
-                  </div>
-                </div>
-              )}
-            </Card>
-          ))}
-        </div>
+      {/* Modale de confirmation */}
+      {confirm && confirmCfg && (
+        <AdminConfirmModal
+          isOpen={true}
+          title={confirmCfg.title}
+          description={confirmCfg.description}
+          confirmLabel={confirmCfg.confirmLabel}
+          requireReason={confirmCfg.requireReason}
+          reasonPlaceholder="Précisez le motif administratif (obligatoire pour la traçabilité)..."
+          variant={confirmCfg.variant}
+          isSubmitting={submitting}
+          onCancel={() => setConfirm(null)}
+          onConfirm={handleConfirm}
+        />
       )}
     </div>
   );

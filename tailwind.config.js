@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -7,47 +8,144 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Tokens officiels Stitch SAPÉA Marketplace
+        "primary": "#004429",
+        "on-primary": "#ffffff",
+        "primary-container": "#0b5d3b",
+        "on-primary-container": "#8ad4a8",
+        "primary-fixed": "#a8f3c6",
+        "primary-fixed-dim": "#8dd6ab",
+        "on-primary-fixed": "#002111",
+        "on-primary-fixed-variant": "#005232",
+        "inverse-primary": "#8dd6ab",
+
+        "secondary": "#8d4f00",
+        "on-secondary": "#ffffff",
+        "secondary-container": "#fe9824",
+        "on-secondary-container": "#663800",
+        "secondary-fixed": "#ffdcc0",
+        "secondary-fixed-dim": "#ffb875",
+        "on-secondary-fixed": "#2d1600",
+        "on-secondary-fixed-variant": "#6b3b00",
+
+        "tertiary": "#004236",
+        "on-tertiary": "#ffffff",
+        "tertiary-container": "#005c4b",
+        "on-tertiary-container": "#62d7ba",
+        "tertiary-fixed": "#82f7d8",
+        "tertiary-fixed-dim": "#65dabc",
+        "on-tertiary-fixed": "#002019",
+        "on-tertiary-fixed-variant": "#005142",
+
+        "surface": "#fcf9f8",
+        "surface-bright": "#fcf9f8",
+        "surface-dim": "#dcd9d9",
+        "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f6f3f2",
+        "surface-container": "#f0eded",
+        "surface-container-high": "#eae7e7",
+        "surface-container-highest": "#e5e2e1",
+        "surface-variant": "#e5e2e1",
+        "surface-tint": "#206b48",
+        "on-surface": "#1b1b1c",
+        "on-surface-variant": "#404942",
+        "inverse-surface": "#303030",
+        "inverse-on-surface": "#f3f0ef",
+
+        "background": "#fcf9f8",
+        "on-background": "#1b1b1c",
+        "outline": "#707a72",
+        "outline-variant": "#bfc9c0",
+        "error": "#ba1a1a",
+        "on-error": "#ffffff",
+        "error-container": "#ffdad6",
+        "on-error-container": "#93000a",
+
+        // Compatibilité composants historiques
         sapea: {
           green: {
-            deep: '#004429',      // Deep brand anchor
-            primary: '#0B5D3B',   // Vert SAPÉA officiel
-            light: '#8AD4A8',     // Pastel highlights
-            surface: '#EBF7F0',   // Light green background badge
+            deep: '#004429',
+            primary: '#0B5D3B',
+            light: '#8AD4A8',
+            surface: '#EBF7F0',
           },
           orange: {
-            DEFAULT: '#F7931E',   // Orange Énergie
-            dark: '#8D4F00',      // Secondary deep
+            DEFAULT: '#F7931E',
+            dark: '#8D4F00',
             container: '#FE9824',
             light: '#FFF4E8',
           },
           teal: {
-            DEFAULT: '#16A085',   // Vert Frais (Styliste IA)
+            DEFAULT: '#16A085',
             dark: '#005C4B',
             light: '#E2F7F2',
           },
           charcoal: {
-            DEFAULT: '#1F1F1F',   // Corps de texte contrasté
-            muted: '#404942',     // Textes secondaires
-            light: '#707A72',     // Bordures / outlines
+            DEFAULT: '#1F1F1F',
+            muted: '#404942',
+            light: '#707A72',
           },
           cream: {
-            DEFAULT: '#F8F6F1',   // Surface principale chaude
+            DEFAULT: '#fcf9f8',
             light: '#FCF9F8',
             dim: '#DCD9D9',
           },
           wave: {
-            blue: '#1BA4F5',      // Wave Mobile Money badge
+            blue: '#1BA4F5',
             bg: '#EAF6FF',
           }
         },
       },
+      spacing: {
+        "margin": "2rem",
+        "margin-mobile": "1rem",
+        "gutter": "1rem",
+        "gutter-mobile": "0.75rem",
+        "space-xs": "0.25rem",
+        "space-sm": "0.5rem",
+        "space-md": "1rem",
+        "space-lg": "1.5rem",
+        "space-xl": "2.5rem",
+      },
       fontFamily: {
         heading: ['Montserrat', 'sans-serif'],
         body: ['Open Sans', 'sans-serif'],
+        "display-lg": ["Montserrat", "sans-serif"],
+        "display-lg-mobile": ["Montserrat", "sans-serif"],
+        "headline-lg": ["Montserrat", "sans-serif"],
+        "headline-lg-mobile": ["Montserrat", "sans-serif"],
+        "headline-md": ["Montserrat", "sans-serif"],
+        "headline-sm": ["Montserrat", "sans-serif"],
+        "body-lg": ["Open Sans", "sans-serif"],
+        "body-md": ["Open Sans", "sans-serif"],
+        "body-sm": ["Open Sans", "sans-serif"],
+        "label-lg": ["Montserrat", "sans-serif"],
+        "label-md": ["Montserrat", "sans-serif"],
+        "label-sm": ["Montserrat", "sans-serif"],
+      },
+      fontSize: {
+        "display-lg": ["40px", { lineHeight: "48px", fontWeight: "700" }],
+        "display-lg-mobile": ["30px", { lineHeight: "38px", fontWeight: "700" }],
+        "headline-lg": ["28px", { lineHeight: "36px", fontWeight: "700" }],
+        "headline-lg-mobile": ["22px", { lineHeight: "30px", fontWeight: "700" }],
+        "headline-md": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+        "headline-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+        "body-sm": ["12px", { lineHeight: "18px", fontWeight: "400" }],
+        "label-lg": ["14px", { lineHeight: "20px", fontWeight: "600" }],
+        "label-md": ["12px", { lineHeight: "16px", fontWeight: "600" }],
+        "label-sm": ["10px", { lineHeight: "14px", fontWeight: "700" }],
       },
       borderRadius: {
-        'sapea': '0.5rem',     // 8px - standard composants SAPÉA
-        'sapea-card': '1rem',  // 16px - cartes produits et boutiques
+        DEFAULT: "0.25rem",
+        lg: "0.5rem",
+        xl: "0.75rem",
+        "2xl": "1rem",
+        "3xl": "1.5rem",
+        full: "9999px",
+        'sapea': '0.5rem',
+        'sapea-card': '1rem',
         'sapea-pill': '9999px',
       },
       boxShadow: {
@@ -55,7 +153,16 @@ export default {
         'sapea-float': '0px 4px 16px rgba(31, 31, 31, 0.10)',
         'sapea-modal': '0px -4px 20px rgba(11, 93, 59, 0.08)',
       },
+      keyframes: {
+        bounceSlow: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-4px)' },
+        },
+      },
+      animation: {
+        'bounce-slow': 'bounceSlow 3.5s ease-in-out infinite',
+      },
     },
   },
   plugins: [],
-}
+};

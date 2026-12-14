@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { stylistService, CURATED_STYLIST_POOL } from '../../services/stylistService';
+import { STYLIST_REFERENCE_MODELS } from '../../data/stylistReferenceModels';
 
 describe('Moteur Styliste IA ATELYA — Règles Anti-Hallucination & Composition', () => {
   it('sélectionne exclusivement des pièces issues du catalogue réel existant', async () => {
@@ -64,6 +65,27 @@ describe('Moteur Styliste IA ATELYA — Règles Anti-Hallucination & Composition
     alternatives.forEach((alt) => {
       expect(alt.role).toBe('shoes');
       expect(alt.priceXOF).toBeLessThanOrEqual(20000);
+    });
+  });
+
+  it('copie textuellement les 10 modèles de référence et force le Styliste IA à les suivre', async () => {
+    expect(STYLIST_REFERENCE_MODELS).toHaveLength(10);
+
+    const validModelIds = new Set(STYLIST_REFERENCE_MODELS.map((m) => m.id));
+    const looks = await stylistService.generateLooks({
+      gender: 'homme',
+      occasion: 'Travail & Bureau',
+      budgetMaxXOF: 50000,
+      userMessage: 'Je veux un blazer bleu marine avec chino crème',
+      visualStyleActive: true,
+    });
+
+    expect(looks.length).toBeGreaterThan(0);
+    looks.forEach((look) => {
+      expect(look.reference_model).toBeDefined();
+      expect(validModelIds.has(look.reference_model!.id)).toBe(true);
+      expect(look.reference_model!.leftPieces.length).toBeGreaterThan(0);
+      expect(look.reference_model!.rightAccessories.length).toBeGreaterThan(0);
     });
   });
 });

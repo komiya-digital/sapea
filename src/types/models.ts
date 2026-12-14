@@ -1,26 +1,35 @@
 export type UserRole = 'buyer' | 'seller' | 'admin';
 
-export type SellerStatus = 'pending_approval' | 'active' | 'suspended' | 'rejected';
+export type SellerStatus =
+  | 'pending_approval' | 'active' | 'suspended' | 'rejected'
+  | 'pending' | 'under_review' | 'approved' | 'inactive';
 
-export type ProductStatus = 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'archived';
+export type ProductStatus =
+  | 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'archived'
+  | 'pending_review' | 'published' | 'suspended' | 'out_of_stock';
 
-export type OrderStatus = 'pending_payment' | 'paid' | 'processing' | 'completed' | 'cancelled';
+export type OrderStatus =
+  | 'pending_payment' | 'paid' | 'processing' | 'completed' | 'cancelled'
+  | 'shipped' | 'delivered' | 'disputed' | 'refunded' | 'partially_refunded' | 'payment_pending_verification';
 
 export type SubOrderStatus = 
   | 'pending_confirmation' 
   | 'confirmed' 
   | 'in_preparation' 
   | 'shipped' 
-  | 'delivered' 
-  | 'cancelled' 
-  | 'disputed';
+  | 'delivered'
+  | 'cancelled'
+  | 'disputed'
+  | 'refunded'
+  | 'partially_refunded';
 
 export type WalletTxType = 
   | 'topup' 
   | 'commission_reservation' 
   | 'commission_capture' 
-  | 'reservation_release' 
-  | 'admin_adjustment';
+  | 'reservation_release'
+  | 'admin_adjustment'
+  | 'refund_reversal';
 
 export type ReservationStatus = 'pending' | 'captured' | 'released';
 
@@ -167,6 +176,17 @@ export interface WalletTransaction {
   created_at: string;
 }
 
+export interface GeneratedLookReferenceModel {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  palette: { name: string; hex: string }[];
+  leftPieces: { role: string; label: string; color: string; details: string }[];
+  centerSilhouette: string;
+  rightAccessories: { role: string; label: string; color: string; details: string }[];
+}
+
 export interface GeneratedLook {
   id: string;
   tier: 'ESSENTIEL' | 'ÉQUILIBRÉ' | 'SIGNATURE';
@@ -174,6 +194,7 @@ export interface GeneratedLook {
   stylist_rationale: string;
   total_price: number;
   budget_delta: number;
+  reference_model?: GeneratedLookReferenceModel;
   items: {
     product: Product;
     role: 'top' | 'bottom' | 'shoes' | 'accessory';

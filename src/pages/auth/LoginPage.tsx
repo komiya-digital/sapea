@@ -34,9 +34,9 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md p-6 sm:p-8 bg-white border border-sapea-charcoal-light/15 shadow-sapea-card space-y-6">
+      <Card className="w-full max-w-md p-6 sm:p-8 bg-white border border-sapea-charcoal-light/15 shadow-sapea-card space-y-6 animate-sapea-fade-up">
         <div className="text-center space-y-2">
-          <img src="/logo.svg" alt="SAPÉA" className="h-9 mx-auto" />
+          <img src="/logo.svg" alt="SAPÉA" className="h-9 mx-auto transition-transform duration-300 hover:scale-105" />
           <h1 className="text-xl sm:text-2xl font-heading font-extrabold text-sapea-charcoal">
             Connexion à SAPÉA
           </h1>

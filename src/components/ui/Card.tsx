@@ -14,8 +14,8 @@ export const Card: React.FC<CardProps> = ({
   return (
     <div
       className={cn(
-        'bg-white rounded-sapea-card border border-sapea-charcoal-light/10 shadow-sapea-card transition-all duration-200 overflow-hidden',
-        hoverable && 'hover:shadow-sapea-float hover:-translate-y-0.5 cursor-pointer',
+        'bg-white rounded-sapea-card border border-sapea-charcoal-light/10 shadow-sapea-card transition-all duration-300 overflow-hidden',
+        hoverable && 'hover:shadow-sapea-float hover:-translate-y-1 active:scale-[0.99] cursor-pointer',
         className
       )}
       {...props}
