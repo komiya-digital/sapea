@@ -35,24 +35,36 @@ DROP TRIGGER IF EXISTS set_updated_at_wallets ON public.seller_wallets;
 CREATE TRIGGER set_updated_at_wallets BEFORE UPDATE ON public.seller_wallets FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
 -- 2. CRÉATION AUTOMATIQUE DU PROFIL LORS DE L'INSCRIPTION AUTH.USERS
+--    Version durcie : type qualifié + search_path fixé (le type non qualifié
+--    peut être introuvable dans la session GoTrue -> erreur 500 à l'inscription),
+--    cast protégé, ON CONFLICT DO NOTHING, et aucun échec ne bloque le compte Auth.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 DECLARE
-    v_role user_role;
+    v_role public.user_role;
     v_full_name TEXT;
 BEGIN
-    v_role := COALESCE((NEW.raw_user_meta_data->>'role')::user_role, 'buyer');
-    v_full_name := COALESCE(NEW.raw_user_meta_data->>'full_name', split_part(NEW.email, '@', 1));
+    BEGIN
+        v_role := COALESCE(NULLIF(NEW.raw_user_meta_data->>'role', '')::public.user_role, 'buyer');
+    EXCEPTION WHEN OTHERS THEN
+        v_role := 'buyer';
+    END;
+
+    v_full_name := COALESCE(
+        NULLIF(NEW.raw_user_meta_data->>'full_name', ''),
+        split_part(COALESCE(NEW.email, ''), '@', 1)
+    );
 
     INSERT INTO public.profiles (id, email, full_name, role)
     VALUES (NEW.id, NEW.email, v_full_name, v_role)
-    ON CONFLICT (id) DO UPDATE
-    SET email = EXCLUDED.email,
-        full_name = EXCLUDED.full_name;
+    ON CONFLICT (id) DO NOTHING;
 
     RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'handle_new_user: échec création profil pour % (%)', NEW.email, SQLERRM;
+    RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
